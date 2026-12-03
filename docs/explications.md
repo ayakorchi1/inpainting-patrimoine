@@ -210,7 +210,8 @@ SSIM moyen (image entière), méthode Telea :
 
 ## 4) GAN d'inpainting
 
-> Statut : **GAN v1 entraîné sur Kaggle** (150 epochs, 18 min). Résultats dans `results/*_v1.*`.
+> Statut : **GAN v1 entraîné** (150 epochs, 18 min, résultats `results/*_v1.*`) et **GAN v2 entraîné**
+> (300 epochs, 40 min, résultats `results/*_v2.*`). La v2 est la meilleure version du GAN.
 
 ### Ce qu'on a fait
 - `src/data.py` : prépare les images pour PyTorch. Il passe les pixels de 0-255 à **-1 / +1**, applique des
@@ -369,8 +370,8 @@ Même protocole que la baseline : 143 images de test × 9 masques fixes, bruit f
 
 ### GAN v2 : ce qu'on change et pourquoi
 
-> Statut : code prêt et testé sur CPU (une itération). **Entraînement sur Kaggle à lancer**
-> (`notebooks/03b_gan_v2.ipynb`, config `configs/gan_v2.yaml`). Pas encore de résultats.
+> Statut : **entraîné sur Kaggle** le 3 décembre 2026 (`notebooks/03b_gan_v2.ipynb`, config `configs/gan_v2.yaml`,
+> GPU T4, 40 min). Résultats plus bas, dans « Résultats (GAN v2) ».
 
 La v2 s'attaque aux défauts observés sur la v1. **Une seule architecture change** ; tout le reste (données, masques,
 pertes, poids L1 = 100, taux d'apprentissage, graine 42, protocole de test) est identique, pour que la comparaison soit juste.
@@ -435,6 +436,109 @@ vérifié par rapport à la **taille réelle de la carte** à laquelle il s'appl
 3. **« Pourquoi choisir le meilleur modèle sur le SSIM et pas sur le PSNR ? »**
    Sur la v1, le PSNR de validation sautait de ±0,2 dB d'une évaluation à l'autre sans tendance, alors que le SSIM montait
    régulièrement. Choisir sur une mesure aussi bruitée revient en partie à tirer au sort. Le SSIM est plus stable et mesure la structure.
+
+### Résultats (GAN v2)
+Fichiers : `results/resultats_gan_v2.csv`, `resultats_gan_diversite_v2.csv`, `historique_gan_v2.csv`,
+`memoire_gpu_gan_v2.json`, `comparaison_telea_gan_v1_v2.csv`, `gan_courbes_v2.png`, `gan_exemples_v2.png`,
+`gan_comparaison_v1_v2.png`, `gan_propositions_v2.png`.
+Même protocole que la baseline et la v1 : 143 images de test × 9 masques fixes, bruit fixe (graine 0).
+
+**PSNR dans le trou (dB) : v2 (gain par rapport à la v1)**
+
+| Masque | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| central | 12,59 (**+0,27**) | 12,48 (**+0,42**) | 12,41 (**+0,39**) |
+| carré | 12,83 (**+0,35**) | 12,69 (**+0,45**) | 12,44 (**+0,36**) |
+| irrégulier | 13,20 (**+0,36**) | 12,98 (**+0,27**) | 12,93 (**+0,34**) |
+
+→ La v2 gagne sur **les 9 configurations** : **+0,36 dB** en moyenne sur la v1, **+0,83 dB** sur Telea.
+
+**SSIM (image entière) : v2 (gain par rapport à la v1)**
+
+| Masque | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| central | 0,925 (+0,011) | 0,843 (+0,026) | 0,666 (**+0,047**) |
+| carré | 0,926 (+0,011) | 0,844 (+0,025) | 0,666 (**+0,047**) |
+| irrégulier | 0,926 (+0,009) | 0,857 (+0,017) | 0,707 (**+0,035**) |
+
+→ Meilleure sur les 9 configurations, **+0,025** en moyenne. **Le gain grandit avec la taille du trou** : il est
+4 fois plus grand à 40 % qu'à 10 %. C'est exactement l'effet attendu des blocs dilatés, qui servent à « voir » loin,
+donc surtout utiles quand le trou est grand.
+
+**Diversité des 4 propositions** (échelle 0-255) : v2 (v1 entre parenthèses)
+
+| Masque | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| central | 10,3 (9,7) | 8,2 (9,5) | 5,9 (8,0) |
+| carré | 8,9 (8,8) | 6,5 (8,0) | 5,0 (7,5) |
+| irrégulier | 7,4 (7,1) | 6,9 (7,0) | 5,8 (7,1) |
+
+→ Moyenne **7,2** contre 8,1 pour la v1 : la diversité **baisse un peu**, et surtout pour les grands trous (5 à 6 à 40 %).
+C'est l'inverse de ce qu'on voudrait : plus le trou est grand, plus il y a de complétions possibles.
+
+**Résumé des moyennes (9 configurations)**
+
+| Méthode | PSNR (dB) | SSIM | Diversité (/255) | Temps / image | Pic mémoire GPU |
+|---|---|---|---|---|---|
+| Telea | 11,90 | 0,784 | 0 | ≈ 11 ms (CPU) | — |
+| GAN v1 | 12,37 | 0,793 | 8,1 | 1,9 ms | 2,03 Go |
+| GAN v2 | **12,73** | **0,818** | 7,2 | 2,4 ms | 2,21 Go |
+
+**Coût**
+- Pic mémoire GPU : **2,21 Go** (prévu : environ 2,3 Go), très loin de la limite de 12 Go.
+- Temps : **2,4 ms par image** (v1 : 1,9 ms), car le générateur a presque 2 fois plus de paramètres (10,07 M).
+- Entraînement : **40 min** pour 300 epochs sur un GPU T4 (prévu : environ 40 min).
+
+**Entraînement** (`gan_courbes_v2.png`)
+- **Meilleur modèle à l'epoch 290** (SSIM de validation 0,849, PSNR 12,73 dB).
+- Le **SSIM de validation monte régulièrement** de 0,803 à 0,849 et ne fait presque plus de progrès après l'epoch 250
+  (+0,003 en 50 epochs). Choisir sur le SSIM était donc un bon critère : la courbe est lisse, le choix n'est pas dû au hasard.
+- Le **PSNR de validation oscille toujours** (de 12,2 à 12,7 dB entre les epochs 150 et 300), ce qui confirme
+  qu'il aurait été un mauvais critère de choix.
+- La **L1 baisse encore à l'epoch 300** (de 0,483 à 0,294) : sur les images d'entraînement, le modèle apprend toujours,
+  mais cela ne se traduit presque plus sur la validation.
+- **Le duel évolue** : la perte du discriminateur remonte de 0,55 (epoch 40) à 1,07, et la perte adverse du générateur
+  descend de 1,6 à 1,0. Le générateur trompe de mieux en mieux le discriminateur. Ce n'est pas un effondrement :
+  le discriminateur ne tombe ni à 0 (il gagnerait tout) ni à une valeur qui exploserait.
+
+### Analyse visuelle (`gan_comparaison_v1_v2.png`, `gan_propositions_v2.png`)
+- ✅ **Fini le grain uniforme.** La v2 dessine de **vraies formes** : des pièces arrondies colorées séparées par des joints clairs,
+  comme les tesselles d'un zellige. C'est le progrès le plus visible, et il est net à 20 % et 40 %.
+- ✅ **Les grandes zones sont remplies jusqu'au centre**, avec une structure, au lieu du « cadre flou » de la v1.
+- ❌ **Ce n'est pas le bon motif.** Sur l'image n° 5 (étoiles brunes et bleu-gris), la v2 dessine un motif
+  **générique** de petites pièces arrondies sur fond clair, qui ressemble plus à une mosaïque de galets qu'au motif étoilé
+  qui entoure le trou. Elle a appris « à quoi ressemble un zellige en général », pas encore « comment continuer **ce** zellige ».
+- ❌ **Raccord encore visible** à 40 % : le fond clair du trou tranche avec le brun foncé autour, et on voit le bord du carré.
+- ❌ **4 propositions presque identiques** : mêmes pièces, mêmes positions, seules quelques couleurs changent. L'effondrement de
+  modes est toujours là, comme prévu (la v2 ne visait pas la diversité).
+
+### Interprétation
+- **Les blocs dilatés ont fait ce qu'on attendait d'eux** : le réseau voit plus loin, donc il **structure** le centre du trou.
+  Le gain de SSIM, 4 fois plus grand à 40 % qu'à 10 %, le confirme dans les chiffres.
+- **Le PSNR ne bouge que de 0,36 dB**, alors que le changement visuel est énorme. C'est l'illustration parfaite de la limite
+  expliquée plus haut : un motif net mais pas exactement à la bonne place est très pénalisé pixel par pixel.
+  Il faudra LPIPS pour mesurer ce progrès.
+- **Pourquoi la diversité baisse :** plus le générateur devient précis grâce à la L1, plus il converge vers **une seule**
+  réponse « sûre ». Rien dans la perte ne récompense le fait de donner des réponses différentes. Le problème vient donc de la
+  **méthode** (GAN + L1), pas de l'architecture : c'est l'argument principal pour passer au **VQ-VAE + PixelCNN**.
+- **Un entraînement encore plus long n'est pas utile** : le SSIM de validation plafonne depuis l'epoch 250. On garde donc la v2
+  comme version finale du GAN pour la comparaison et la démo.
+
+### Questions probables du jury (résultats v2)
+1. **« La v2 ne gagne que 0,36 dB de PSNR. Pourquoi dites-vous qu'elle est nettement meilleure ? »**
+   Parce que le PSNR compare pixel par pixel et pénalise un motif net décalé plus qu'un flou. Visuellement, la v2 dessine
+   de vraies tesselles au lieu d'un grain. Le SSIM, qui mesure la structure, le confirme : +0,047 à 40 % de trou, soit 4 fois
+   le gain observé à 10 %. Les deux mesures vont dans le même sens sur les 9 configurations, et LPIPS servira à le vérifier.
+2. **« Pourquoi la diversité a-t-elle baissé alors que le modèle est meilleur ? »**
+   Le générateur est récompensé pour se rapprocher de l'original (L1) et pour tromper l'expert, jamais pour varier. Plus il
+   apprend, plus il s'accroche à une réponse unique, et il ignore donc le bruit encore plus. C'est l'effondrement de modes.
+   La v2 ne cherchait pas à le corriger. C'est ce qui justifie la troisième méthode, VQ-VAE + PixelCNN, où chaque proposition
+   est un vrai tirage au hasard.
+3. **« Le motif généré n'est pas celui de l'image. Est-ce un échec ? »**
+   C'est une limite, pas un échec : le modèle produit un zellige **plausible** (formes, joints, couleurs du dataset), mais pas
+   la **suite exacte** de celui-ci. Avec 697 images d'entraînement en 128×128, il apprend les règles générales mieux que la
+   géométrie précise de chaque motif. Des pistes : plus de données, une résolution plus haute, ou un mécanisme d'attention
+   qui irait copier les motifs visibles ailleurs dans l'image.
 
 ## 5) VQ-VAE + PixelCNN — *à compléter*
 
