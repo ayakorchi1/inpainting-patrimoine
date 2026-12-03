@@ -1,4 +1,4 @@
-# Carnet d'explications — préparation de la soutenance
+﻿# Carnet d'explications — préparation de la soutenance
 
 Projet « Restaurer le patrimoine par inpainting », réalisé seule.
 Ce carnet est mis à jour après chaque étape. Pour chaque étape, il présente :
@@ -540,7 +540,91 @@ C'est l'inverse de ce qu'on voudrait : plus le trou est grand, plus il y a de co
    géométrie précise de chaque motif. Des pistes : plus de données, une résolution plus haute, ou un mécanisme d'attention
    qui irait copier les motifs visibles ailleurs dans l'image.
 
-## 5) VQ-VAE + PixelCNN — *à compléter*
+## 5) VQ-VAE + PixelCNN
+
+> Statut : code prêt et testé sur CPU avec de fausses données (2 itérations). **Entraînement sur Kaggle à lancer**
+> (`notebooks/04_vqvae_pixelcnn.ipynb`, config `configs/vqvae_pixelcnn.yaml`). Pas encore de résultats.
+
+### Pourquoi une troisième méthode
+Le GAN v2 dessine des formes plausibles, mais ses 4 propositions sont **presque identiques** (diversité 7,2 sur 255,
+et seulement 5 à 6 pour les trous de 40 %). Il a appris à ignorer son bruit. Or l'objectif du projet est de proposer
+**plusieurs** complétions. Le VQ-VAE + PixelCNN fonctionne autrement : chaque morceau du trou est **tiré au hasard**
+selon des probabilités apprises. La diversité ne dépend plus d'un bruit que le réseau peut ignorer : elle fait partie de la méthode.
+
+### Ce qu'on a fait
+- `src/models/vqvae.py` : le **VQ-VAE** (0,83 M paramètres). Un encodeur résume l'image 128×128 en une grille **32×32**,
+  chaque case reçoit le numéro du « code » le plus proche dans un **dictionnaire de 512 codes**, puis un décodeur redessine l'image.
+- `src/models/pixelcnn.py` : le **PixelCNN conditionnel** (version « gated »). Il prédit, pour une case de la grille,
+  la probabilité de chacun des 512 codes.
+- `src/train_vqvae.py` : l'entraînement en deux étapes, puis la fonction `completer` qui produit autant de propositions que demandé.
+- `configs/vqvae_pixelcnn.yaml` : tous les réglages.
+- `notebooks/04_vqvae_pixelcnn.ipynb` : entraînement sur Kaggle, évaluation sur les **mêmes 143 images × 9 masques**,
+  4 propositions par image, comparaison avec Telea et le GAN v2, figures.
+
+### Principe (sans jargon)
+**Étape 1, le VQ-VAE = un « jeu de tesselles ».** Il apprend un catalogue de 512 petits motifs (les codes). Toute image
+est ensuite décrite comme une mosaïque de 32×32 cases, chaque case étant un numéro du catalogue, puis redessinée à partir
+de ces numéros. C'est comme décrire un zellige en disant quelle tesselle va à quel endroit.
+
+**Étape 2, le PixelCNN = le « carreleur ».** On lui montre la mosaïque avec un trou. Il remplit les cases manquantes
+**une par une**, dans l'ordre de lecture (ligne par ligne, de gauche à droite). Pour chaque case, il regarde les tesselles
+déjà posées et les tesselles connues autour du trou, et donne une probabilité pour chacune des 512 tesselles. On **tire au sort**
+selon ces probabilités. Recommencer avec un autre tirage donne une autre mosaïque, tout aussi cohérente.
+
+**Complétion d'une image abîmée :**
+1. On pré-remplit grossièrement le trou avec Telea (voir plus bas pourquoi).
+2. Le VQ-VAE transforme l'image en grille de codes.
+3. Les cases du trou (et une case de marge autour) sont effacées puis redessinées par le PixelCNN, par tirage au sort.
+4. Le VQ-VAE redessine l'image à partir de la grille complète.
+5. On garde les pixels connus d'origine et on ne prend le résultat **que dans le trou**, comme pour le GAN.
+
+### Choix techniques et pourquoi
+| Choix | Pourquoi |
+|---|---|
+| **Grille 32×32** (chaque case = 4×4 pixels) | Assez fine pour garder les lignes nettes du zellige. Une grille 16×16 (cases de 8×8) serait 4 fois plus rapide à remplir, mais la reconstruction serait plus floue. |
+| **512 codes de dimension 64** | Valeurs classiques de l'article d'origine (van den Oord et al., 2017), adaptées à un petit dataset. |
+| **Dictionnaire mis à jour par moyenne mobile (EMA)** | Chaque code se rapproche de la moyenne des morceaux d'image qui l'ont choisi. C'est plus stable qu'un apprentissage par gradient. |
+| **Relance des codes morts** | Certains codes ne sont jamais choisis : ils ne servent à rien. À chaque epoch, ils sont replacés sur des morceaux d'image récents. Le nombre de codes utilisés est suivi dans l'historique. |
+| **Beta d'engagement = 0,25** | Pousse l'encodeur à rester proche de ses codes. Valeur de l'article d'origine. |
+| **PixelCNN « gated » à deux piles** | Le PixelCNN simple a un **angle mort** : certaines cases déjà posées, en haut à droite, ne sont jamais vues. La version à deux piles (verticale pour les lignes au-dessus, horizontale pour la gauche) corrige ce défaut. |
+| **Partie « contexte » non causale** | Un PixelCNN classique ne voit que ce qui est **avant** la case courante, donc il ignore le bas et la droite du trou. On ajoute une branche qui voit **tous les codes connus**, tout autour du trou. Le trou y est marqué par un code spécial « inconnu ». |
+| **8 symétries par image** pour le PixelCNN | Comme pour le GAN, les rotations et les miroirs d'un zellige sont des zelliges valables : 697 images donnent 5 576 grilles d'entraînement. |
+| **Trous aléatoires de 5 à 45 %** pendant l'entraînement | Mêmes masques que pour le GAN, préparés une fois (banque de 20 000) pour aller plus vite. |
+| **Marge d'une case autour du trou** | L'encodeur regarde un peu autour de chaque case. Les codes collés au trou sont donc abîmés par lui et doivent eux aussi être redessinés. |
+| **Pré-remplissage par Telea** avant l'encodage | Si le trou est gris, les codes voisins sont faussés par ce gris. Un remplissage grossier mais coloré les abîme moins. |
+| **Demi-précision (AMP) sur GPU** | Les calculs se font en 16 bits au lieu de 32 : environ 2 fois plus rapide, surtout pour le tirage case par case. |
+| **Choix du meilleur modèle** | VQ-VAE : meilleur PSNR de reconstruction sur la validation. PixelCNN : plus petite perte sur la validation (trou central de 20 %, toujours le même). |
+
+### Notions clés
+- **Quantification vectorielle :** remplacer un vecteur par le plus proche d'une liste fixe, comme arrondir un nombre à l'entier le plus proche.
+- **Modèle autorégressif :** on produit un élément à la fois, chacun dépendant de ceux déjà produits, comme écrire une phrase mot par mot.
+- **Convolution masquée (causalité) :** certains poids du filtre sont forcés à zéro pour que le réseau ne voie jamais la case qu'il doit
+  deviner ni celles d'après. Sinon, il « tricherait » à l'entraînement en recopiant la réponse. J'ai vérifié par calcul de gradients
+  qu'aucune case future n'est vue.
+- **Entropie croisée :** la perte du PixelCNN. Elle est basse quand le réseau donne une forte probabilité au bon code.
+  Au départ, elle vaut environ ln(512) ≈ 6,2 (le réseau répond au hasard parmi 512 codes).
+- **Température :** règle le tirage. À 1, on suit les probabilités apprises ; plus bas, on choisit plus souvent le code le plus probable
+  (moins de diversité) ; plus haut, des choix plus audacieux.
+
+### Ce que ça coûte (prévu)
+- Paramètres : VQ-VAE **0,83 M**, PixelCNN **7,0 M**, soit moins que le GAN v2 (10 M pour le générateur).
+- Mémoire : quelques Go au plus, bien sous la limite de 12 Go. Elle sera mesurée dans `memoire_gpu_vqvae_v1.json`.
+- **Temps de complétion :** c'est le point faible. Le PixelCNN pose les cases **une par une** : un trou de 40 % correspond à environ
+  500 cases, donc environ 500 passages dans le réseau, contre 1 seul pour le GAN. Il faut s'attendre à une complétion beaucoup plus lente
+  que le GAN (des dizaines de ms par proposition, contre 2,4 ms).
+- Durée totale du notebook sur Kaggle : environ **1 h à 1 h 30**.
+
+### Questions probables du jury
+1. **« Pourquoi deux réseaux au lieu d'un ? »**
+   Le PixelCNN est très lent s'il travaille pixel par pixel : 128 × 128 = 16 384 tirages par image, dans 3 couleurs.
+   Le VQ-VAE réduit le problème à une grille de 32 × 32 = 1 024 codes, 16 fois moins de cases, et chaque code représente déjà
+   un petit motif cohérent. Le PixelCNN s'occupe alors de la **composition** (quelle tesselle où), et le VQ-VAE des **détails**.
+2. **« D'où vient la diversité ? »**
+   Du tirage au sort de chaque code selon les probabilités prédites. Contrairement au GAN, le réseau ne peut pas « ignorer »
+   le hasard : il ne produit pas une image, il produit des probabilités. Deux tirages différents donnent donc deux complétions différentes.
+3. **« Quelles sont les limites de cette méthode ? »**
+   Elle est lente, car les cases sont posées une par une. La qualité est plafonnée par la reconstruction du VQ-VAE : il ne peut pas
+   redessiner plus fin que ses codes. Et l'ordre de lecture est arbitraire : la partie « contexte » compense en voyant tout le pourtour du trou.
 
 ## 6) Comparaison finale (PSNR, SSIM, LPIPS, diversité, temps, mémoire GPU) — *à compléter*
 
