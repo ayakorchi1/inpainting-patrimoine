@@ -1,0 +1,13 @@
+{
+  "pic_memoire_gpu_Go": 2.208,
+  "limite_Go": 12,
+  "respecte_limite": true,
+  "device": "cuda",
+  "minutes": 40.03,
+  "experience": "gan_v2",
+  "parametres_G_M": 10.07,
+  "critere_selection": "ssim",
+  "meilleur_epoch": 290,
+  "meilleur_psnr_val": 12.731978416442871,
+  "meilleur_ssim_val": 0.8493032485654147
+}
