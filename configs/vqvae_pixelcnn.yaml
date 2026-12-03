@@ -1,0 +1,46 @@
+# Hyperparamètres du VQ-VAE + PixelCNN (lus par src/train_vqvae.py)
+
+experience: vqvae_v1     # nom dans les fichiers produits (vqvae_v1_vqvae.pt, historique_vqvae_v1_pixelcnn.csv...)
+graine: 42
+
+donnees:
+  taille: 128
+  num_workers: 2
+
+# Étape 1 : résumer une image 128x128 en une grille 32x32 de codes, puis la redessiner
+vqvae:
+  canaux: 128
+  canaux_residuels: 64
+  blocs_residuels: 2
+  taille_dictionnaire: 512       # K : nombre de « tesselles » possibles
+  dim_code: 64                   # D : taille du vecteur de chaque code
+  decroissance_ema: 0.99         # mise à jour du dictionnaire par moyenne mobile
+  beta_engagement: 0.25          # valeur de l'article d'origine (van den Oord et al., 2017)
+  batch: 32
+  epochs: 300
+  lr: 0.0002
+  tous_les: 10                   # évaluation de la reconstruction sur la validation
+
+# Étape 2 : deviner les codes du trou à partir des codes connus
+pixelcnn:
+  canaux: 128
+  couches: 12
+  noyau_premiere: 7
+  noyau: 3
+  dilatations_contexte: [1, 2, 4, 8, 1, 2, 4, 8]   # partie non causale : voit toute la grille 32x32
+  marge_latente: 1               # cases autour du trou aussi redessinées (codes abîmés par le trou)
+  batch: 64
+  epochs: 100                    # sur 697 x 8 symétries = 5 576 grilles de codes
+  lr: 0.0003
+  taille_banque_masques: 20000   # masques aléatoires (5-45 %) préparés une fois
+  tous_les: 5
+  amp: true                      # calcul en demi-précision sur GPU (plus rapide)
+
+evaluation:
+  masque_type: central           # masque fixe de validation (comme le GAN)
+  masque_ratio: 0.20
+  temperature: 1.0               # 1 = tirage selon les probabilités apprises
+  preremplissage: telea          # trou pré-rempli par Telea avant l'encodage
+
+sorties:
+  dossier: /kaggle/working
