@@ -18,6 +18,24 @@ Les droits sur chaque image prise individuellement ne sont donc **pas garantis**
 - Chacun les télécharge depuis Kaggle avec `data/download.py`.
 - La source est citée ici, dans `data/README.md` et dans le rapport.
 
-## Images complémentaires (Wikimedia)
+## Images complémentaires
+Aucune image extérieure au dataset Kaggle n'a été utilisée pour l'entraînement ni pour l'évaluation.
+Les figures de `results/` montrent uniquement des images de test du dataset, en petite taille, à titre d'illustration.
+Si une photo personnelle est chargée dans la démo, elle n'est ni enregistrée ni réutilisée.
 
-<!-- À compléter : pour chaque image, indiquer le lien, l'auteur, la licence (ex. CC BY-SA 4.0) et les modifications faites. -->
+## Logiciels et modèles pré-entraînés
+| Outil | Usage dans le projet | Licence |
+|---|---|---|
+| PyTorch / torchvision | modèles, entraînement | BSD-3-Clause |
+| OpenCV | baseline Telea / Navier-Stokes | Apache 2.0 |
+| scikit-image | SSIM | BSD-3-Clause |
+| NumPy, pandas, Matplotlib | calculs, tableaux, figures | BSD-3-Clause / BSD-3-Clause / PSF (compatible BSD) |
+| `lpips` (Zhang et al., 2018) | mesure LPIPS | BSD-2-Clause |
+| Poids AlexNet (torchvision, entraîné sur ImageNet) | réseau utilisé par LPIPS, seulement pour mesurer | BSD-3-Clause (code) ; poids fournis par torchvision |
+| Gradio | démo | Apache 2.0 |
+
+Aucun modèle génératif pré-entraîné n'est utilisé : le GAN, le VQ-VAE et le PixelCNN sont entraînés de zéro sur les 697 images d'entraînement.
+
+## Code du projet
+Le code de ce dépôt (`src/`, `notebooks/`, `demo/`) est écrit pour ce projet. Les modèles entraînés (`*.pt`) ne sont pas publiés dans Git ;
+ils restent dans les sorties des notebooks Kaggle, privées.
