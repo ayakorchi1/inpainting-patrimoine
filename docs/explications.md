@@ -836,6 +836,9 @@ Puis sur Kaggle, avec les vrais modèles : image de test n° 5, trou carré 20 %
 Les 4 propositions remplissent le trou avec des tesselles et des joints aux bonnes couleurs (bleu, brun, noir, crème),
 mais elles sont presque identiques entre elles et un peu plus floues que le reste de l'image : exactement ce que disent les chiffres
 (PSNR le meilleur des 3 méthodes, diversité ≈ 7/255).
+Même image, même trou (même graine 0), **VQ-VAE + PixelCNN** (T = 0,7) : 4 propositions **très différentes** (diversité 82,9/255),
+taches de couleurs du contexte (brun, noir, crème) mais aussi quelques éclats rouges/orange et bleus, aucune étoile, bord du carré visible ;
+3,8 s pour les 4 (≈ 950 ms chacune sur GPU : une seule image à la fois, donc le GPU est peu rempli, contre ≈ 430 ms en lot dans le 04b).
 
 **Attention, deux liens s'affichent** : le lien local (`127.0.0.1:7860`) désigne l'ordinateur de Kaggle et ne marche pas depuis
 un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live` (valable tant que la cellule tourne, 72 h maximum).
