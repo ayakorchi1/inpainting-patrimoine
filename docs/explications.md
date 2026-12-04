@@ -1,4 +1,4 @@
-﻿# Carnet d'explications — préparation de la soutenance
+# Carnet d'explications — préparation de la soutenance
 
 Projet « Restaurer le patrimoine par inpainting », réalisé seule.
 Ce carnet est mis à jour après chaque étape. Pour chaque étape, il présente :
@@ -788,7 +788,63 @@ Par taille de trou (PSNR / diversité) :
    mais pas la géométrie d'ensemble, qui s'étend sur des dizaines de cases. De plus, il hésite entre une centaine de codes par case :
    le tirage au sort produit alors des éclats de couleurs variés. Baisser la température est la première piste, et elle ne demande aucun réentraînement.
 
-## 6) Comparaison finale (PSNR, SSIM, LPIPS, diversité, temps, mémoire GPU) — *à compléter*
+## 6) Comparaison finale (PSNR, SSIM, LPIPS, diversité, temps, mémoire GPU)
+
+> Statut : **terminé** (notebook `06_lpips_comparaison_finale`, Kaggle T4, ≈ 2 min de calcul). Fichiers : `results/resultats_lpips.csv`,
+> `comparaison_finale.csv`, `comparaison_finale_moyennes.csv`, `lpips_taille_trou.png`, `compromis_final.png`.
+
+### Ce qu'on a fait
+- On a ajouté la dernière mesure demandée par le guide : **LPIPS**. Aucun nouvel entraînement : on recalcule Telea, on refait les
+  4 propositions du GAN v2 avec les mêmes graines qu'avant, et on **réutilise** les propositions du PixelCNN déjà tirées dans le 04b.
+- On a aussi mesuré la **« meilleure des 4 »** (ton idée : parmi les 4 propositions, celle qui ressemble le plus à l'original)
+  et la **diversité LPIPS** (à quel point les 4 propositions sont différentes pour l'œil).
+- Enfin, on a rassemblé toutes les mesures dans **un seul tableau final**.
+
+### Notions clés
+- **LPIPS** (*Learned Perceptual Image Patch Similarity*) : on donne les deux images à un réseau déjà entraîné à reconnaître des objets
+  (AlexNet). On compare ce que le réseau « voit » : contours, textures, formes. **0 = identiques pour l'œil ; plus c'est bas, mieux c'est.**
+  C'est la mesure la plus proche du jugement humain.
+- **Pourquoi le PSNR et le LPIPS ne disent pas la même chose :** le PSNR compare les pixels un par un. Une image **floue** (une moyenne de
+  couleurs) n'est jamais très loin de la bonne réponse, donc le PSNR la récompense. Une texture nette mais un peu décalée est très pénalisée.
+  Le LPIPS fait l'inverse : il punit le flou et accepte une texture réaliste même si elle n'est pas au pixel près.
+
+### Résultats (moyennes sur les 9 configurations)
+| Méthode | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Diversité ↑ | Diversité LPIPS ↑ | LPIPS meilleure des 4 ↓ | Temps | Pic GPU |
+|---|---|---|---|---|---|---|---|---|
+| Telea | 11,90 | 0,784 | 0,249 | 0 | 0 | 0,249 | 11 ms | — (CPU) |
+| GAN v2 | **12,73** | **0,818** | **0,124** | 7,2 | 0,005 | **0,121** | **2,4 ms** | 2,2 Go |
+| PixelCNN T = 1,0 | 9,17 | 0,748 | 0,142 | **69,9** | 0,092 | 0,128 | 428 ms | 2,8 Go |
+| PixelCNN T = 0,7 | 9,38 | 0,754 | 0,151 | 67,1 | **0,104** | 0,133 | 430 ms | 2,8 Go |
+
+LPIPS selon la taille du trou : Telea 0,12 → 0,23 → **0,41** ; GAN v2 0,05 → 0,10 → 0,22 ; PixelCNN T = 1,0 0,07 → 0,13 → 0,23.
+
+### Interprétation
+1. **Le LPIPS réhabilite le PixelCNN.** En PSNR il était le dernier, loin derrière Telea (9,2 contre 11,9 dB). En LPIPS, il est **bien
+   meilleur que Telea** (0,14 contre 0,25) et proche du GAN (0,12). Le flou de Telea « trichait » en PSNR.
+2. **Le GAN v2 reste le plus fidèle** : meilleur LPIPS sur **7 configurations sur 9**. Mais sur les **grands trous carrés et centraux
+   (40 %)**, le PixelCNN T = 1,0 le **rattrape** (0,232 contre 0,241 pour le carré ; égalité pour le central).
+3. **La meilleure des 4 montre l'intérêt de la diversité.** Le GAN ne gagne presque rien (ses 4 propositions sont les mêmes).
+   Le PixelCNN gagne nettement (LPIPS 0,142 → 0,128) et, **pour les trous de 40 %, sa meilleure proposition bat celle du GAN**
+   (0,212 contre 0,217). Proposer plusieurs versions a donc une valeur mesurable.
+4. **Température : la mesure change le verdict.** En PSNR, T = 0,7 est meilleur que 1,0 ; en LPIPS c'est l'inverse (0,151 contre 0,142).
+   À basse température, les taches de couleur uniforme grossissent : plus proche « en moyenne », moins riche en texture.
+   On garde T = 0,7 dans la démo pour ses couleurs plus proches du contexte, mais T = 1,0 est le meilleur réglage en LPIPS.
+5. **Le graphique `compromis_final.png` résume tout le projet** : Telea en haut à gauche (ni fidèle ni varié), GAN en bas à gauche
+   (fidèle, pas varié), PixelCNN en bas à droite (presque aussi fidèle pour l'œil, 20 fois plus varié).
+
+### Questions probables du jury (comparaison finale)
+1. **« Pourquoi le PixelCNN est-il le pire en PSNR mais presque le meilleur en LPIPS ? »**
+   Parce que le PSNR compare les pixels un par un et favorise les images floues : une moyenne de couleurs est toujours « à peu près »
+   juste. Le PixelCNN dessine des taches nettes qui ne tombent pas exactement au bon endroit : le PSNR les punit fort. Le LPIPS compare
+   des textures et des contours, comme notre œil : il voit que le PixelCNN produit de la vraie matière, alors que Telea produit du flou.
+2. **« Alors, quelle est la meilleure méthode ? »**
+   Ça dépend de l'objectif. Pour **une** complétion fidèle et rapide : le GAN v2 (meilleur sur presque toutes les mesures, 2,4 ms).
+   Pour **plusieurs** propositions, ce que demande le sujet : le PixelCNN, presque aussi fidèle pour l'œil, 20 fois plus varié, et
+   dont la meilleure des 4 bat le GAN sur les grands trous. Telea reste une référence simple.
+3. **« Comment avez-vous calculé LPIPS ? »**
+   Avec le paquet `lpips` de l'article original (Zhang et al., 2018) et le réseau AlexNet, sur l'image entière en 128 × 128, entre
+   l'original et la proposition 1 de chaque méthode, comme pour le PSNR et le SSIM. Les propositions du PixelCNN sont celles déjà tirées
+   dans le notebook 04b : pas de nouveau tirage, donc des chiffres cohérents avec le reste.
 
 ## 7) Démo Gradio
 
@@ -854,4 +910,24 @@ un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live
    L'avertissement est affiché en permanence sous les résultats, on montre toujours l'image abîmée à côté, et on propose
    plusieurs versions : cela rappelle qu'il n'y a pas une seule « bonne » réponse.
 
-## 8) Éthique et limites — *à compléter*
+## 8) Documents finaux : éthique, fiche du modèle, README, rapport
+
+- **`docs/ethique.md`** : vérité historique (une proposition plausible n'est pas une restauration vraie), respect du savoir-faire des maâlems,
+  droits des images et biais du dataset, usage détourné, coût environnemental (≈ 5-6 h de GPU T4), transparence (aide d'une IA déclarée).
+- **`docs/model_card.md`** : fiche des deux modèles entraînés (architecture, données, entraînement, résultats, limites, usage prévu ou non).
+- **`docs/licences.md`** : dataset, logiciels utilisés (PyTorch, OpenCV, lpips, Gradio…), aucune image extérieure.
+- **`README.md`** : présentation du projet, tableau final, organisation du dépôt, ordre des notebooks, comment reproduire.
+- **`report/rapport.md` → `report/rapport.pdf`** (7 pages) : introduction, données et protocole, méthodes, résultats (tableau final,
+  taille du trou, exemples, température, compromis, meilleure des 4), démo, limites et éthique, conclusion, références.
+  Pour regénérer le PDF : `python report/construire_pdf.py`.
+
+### Questions probables du jury (éthique)
+1. **« Votre outil pourrait-il servir à une vraie restauration ? »**
+   Pas directement. Il propose des hypothèses visuelles, pas la vérité : la zone effacée est perdue. Une vraie restauration doit être
+   décidée avec des artisans (maâlems) et des sources historiques. C'est pourquoi la démo affiche un avertissement permanent et montre 4 versions.
+2. **« Aviez-vous le droit d'utiliser ces images ? »**
+   Le dataset est sous licence ODbL / DbCL, qui autorise l'usage avec citation. Mais les images semblent venir du web (filigranes) : je ne
+   les redistribue pas dans mon dépôt, je cite la source, et je ne publie que de petites figures d'exemple.
+3. **« Quels biais a votre modèle ? »**
+   Il a vu 697 photos surtout de style catalogue, propres et bien éclairées. Il connaît mal les styles régionaux rares et les vrais
+   zelliges abîmés ; nos dégâts sont simulés par des formes géométriques. Il risque donc d'« uniformiser » les styles.
