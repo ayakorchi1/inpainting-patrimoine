@@ -708,7 +708,9 @@ Détail par configuration (PSNR / SSIM / diversité) :
 
 ### Expérience 04b : effet de la température
 
-> Statut : notebook prêt (`notebooks/04b_vqvae_temperature.ipynb`), **à lancer sur Kaggle**. Pas encore de résultats.
+> Statut : **terminé** (Kaggle, T4, 1 h 52 : 37 min par température). Fichiers : `results/resultats_vqvae_temperature.csv`,
+> `comparaison_vqvae_temperature.csv`, `memoire_gpu_vqvae_temperature.json`, `vqvae_temperature_compromis.png`,
+> `vqvae_temperature_propositions.png`. Les propositions (`propositions_vqvae_t10/t07/t05.npz`) restent sur Kaggle.
 
 - **Ce qu'on fait :** on recharge les modèles déjà entraînés (aucun réentraînement) et on refait l'évaluation complète
   avec trois températures : **1,0**, **0,7** et **0,5**.
@@ -720,6 +722,57 @@ Détail par configuration (PSNR / SSIM / diversité) :
   modes donnent le même résultat (vérifié). Sur un lot, les tirages au sort ne tombent pas dans le même ordre, donc les
   propositions changent un peu, mais les moyennes sont équivalentes. C'est pourquoi la température 1,0 est **refaite** dans
   ce mode : la comparaison entre températures se fait avec la même façon de tirer. Le mode d'origine reste disponible et inchangé.
+
+#### Résultats (moyennes sur les 9 configurations, 143 images de test, 4 propositions)
+
+| Méthode | PSNR trou (dB) | SSIM | Diversité (/255) | Temps / proposition |
+|---|---|---|---|---|
+| Telea | 11,90 | 0,784 | 0 | 11 ms |
+| GAN v2 | **12,73** | **0,818** | 7,2 | 2,4 ms |
+| VQ-VAE + PixelCNN, T = 1,0 | 9,17 | 0,748 | **69,9** | 428 ms |
+| VQ-VAE + PixelCNN, T = 0,7 | 9,38 | 0,754 | 67,1 | 430 ms |
+| VQ-VAE + PixelCNN, T = 0,5 | 9,37 | 0,757 | 62,2 | 429 ms |
+
+Par taille de trou (PSNR / diversité) :
+
+| | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| T = 1,0 | 9,30 / 68,8 | 9,22 / 69,8 | 9,00 / 71,1 |
+| T = 0,7 | 9,56 / 65,2 | 9,37 / 67,4 | 9,19 / 68,6 |
+| T = 0,5 | 9,59 / 60,5 | 9,39 / 62,8 | 9,14 / 63,4 |
+
+- **Pic mémoire GPU : 2,76 Go** (572 tirages en parallèle), bien sous la limite de 12 Go.
+- **T = 1,0 redonne les chiffres du notebook 04** (PSNR 9,17 contre 9,18, diversité 69,9 dans les deux cas) : le mode `rapide` est
+  bien équivalent. Il est aussi **2 fois plus rapide** (428 ms par proposition contre ≈ 850 ms).
+
+#### Analyse visuelle (`vqvae_temperature_propositions.png`, trou central 40 %)
+- **T = 1,0** : beaucoup de petits éclats de toutes les couleurs (rouge, orange, bleu) : l'aspect « granito ».
+- **T = 0,7** : les taches deviennent **plus grandes** et les couleurs **plus proches de l'image** (brun, noir, crème). Moins d'éclats hors contexte.
+- **T = 0,5** : les taches sont encore plus grandes. Une proposition devient presque **une seule plage beige uniforme** : le modèle répète
+  le code le plus probable (le joint crème). C'est le risque d'une température trop basse.
+- À aucune température on ne voit apparaître la **géométrie** du zellige (étoiles, lignes droites) : la température change la façon de
+  tirer au sort, pas ce que le modèle a appris.
+
+#### Interprétation
+- Baisser la température donne le compromis attendu : **un peu plus de fidélité** (+0,2 dB, +0,009 de SSIM), **un peu moins de diversité**
+  (−11 % de 1,0 à 0,5). Mais l'effet est **petit** : le PixelCNN reste à plus de 3 dB du GAN.
+- **T = 0,7 est le meilleur réglage** : même PSNR que 0,5 (9,38 contre 9,37), mais plus de diversité (67 contre 62) et pas de plage uniforme.
+  C'est la valeur choisie par défaut dans la démo Gradio.
+- Sur le graphique « fidélité contre diversité », les trois températures restent **groupées en bas à droite**, loin du GAN (en haut à gauche) :
+  la température déplace le modèle **le long** du compromis, elle ne le fait pas changer de catégorie.
+- Conclusion : la limite du PixelCNN vient de **l'apprentissage** (sur-apprentissage, 697 images, aucune vision de la géométrie d'ensemble),
+  pas du tirage au sort. Pour aller plus loin, il faudrait réentraîner (modèle plus petit, plus de régularisation, ou plus de données).
+
+#### Questions probables du jury (température)
+1. **« Qu'est-ce que la température, concrètement ? »**
+   Avant de tirer un code au sort, on divise les scores du réseau par T. Avec T < 1, les codes déjà probables deviennent encore plus probables :
+   le tirage est plus « prudent ». Avec T = 1, on tire exactement selon ce que le modèle a appris.
+2. **« Pourquoi ne pas prendre T très bas, par exemple 0,1 ? »**
+   On perdrait la diversité, qui est la raison d'être de cette méthode, et on voit déjà à T = 0,5 une proposition presque uniforme :
+   le modèle répète le code le plus fréquent. De plus, le PSNR ne s'améliore plus entre 0,7 et 0,5.
+3. **« Ce test a-t-il demandé un réentraînement ? »**
+   Non. On a rechargé les modèles déjà entraînés et seulement changé la façon de tirer. C'est une expérience peu coûteuse (≈ 2 h de GPU)
+   qui montre que le problème n'est pas dans le tirage mais dans ce que le modèle a appris.
 
 ### Questions probables du jury (résultats VQ-VAE + PixelCNN)
 1. **« Votre troisième méthode est moins bonne que Telea en PSNR. Pourquoi la garder ? »**
@@ -767,7 +820,7 @@ Détail par configuration (PSNR / SSIM / diversité) :
 - **Robuste** : si un fichier de modèle manque, la méthode disparaît de la liste, mais l'application démarre quand même.
   Si on clique sans avoir peint de zone, un message explique quoi faire.
 - **Pas de code dupliqué** : l'application réutilise `src/` (`completer` du GAN et du VQ-VAE, `creer_masque`, `diversite_trou`).
-- PixelCNN : mode `rapide=True` et température 0,7 par défaut (valeur à confirmer avec les résultats du 04b).
+- PixelCNN : mode `rapide=True` et température **0,7** par défaut (meilleur compromis mesuré dans le 04b).
 
 ### Notions clés
 - **Interface** : la partie visible d'un programme (boutons, images). Gradio la fabrique à partir de fonctions Python.
