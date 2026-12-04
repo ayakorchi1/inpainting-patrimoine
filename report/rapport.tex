@@ -1,0 +1,426 @@
+% Rapport du projet « Restaurer le patrimoine par inpainting : le zellige marocain »
+% Compilation : pdflatex (Overleaf) ou tectonic / xelatex. Les figures sont lues dans ../results/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.2cm,top=2.3cm,bottom=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/}}
+
+% --- Couleurs et mise en page -------------------------------------------------
+\definecolor{vert}{HTML}{1F6B52}
+\definecolor{gris}{HTML}{555555}
+\titleformat{\section}{\Large\bfseries\color{vert}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus .5ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus .4ex}{0.5ex}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.4em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Restaurer le patrimoine par inpainting}
+\fancyhead[R]{\small\color{gris}KORCHI, BELBIAD, AZOUGAGH}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\meilleur}[1]{\textbf{#1}}
+
+\begin{document}
+
+% ============================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large\scshape Projet d'apprentissage profond\par}
+\vspace{0.4cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.6cm}
+{\huge\bfseries Restaurer le patrimoine par inpainting\par}
+\vspace{0.3cm}
+{\LARGE Le zellige marocain\par}
+\vspace{0.5cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.6cm}
+{\large Comparaison d'OpenCV Telea, d'un GAN et d'un VQ-VAE + PixelCNN\\
+pour proposer plusieurs complétions d'un zellige abîmé\par}
+
+\vspace{1.4cm}
+\includegraphics[width=0.78\linewidth]{gan_exemples_v2.png}\par
+\vspace{1.4cm}
+
+{\large\bfseries Réalisé par\par}
+\vspace{0.3cm}
+{\large KORCHI Aya\\[2pt] BELBIAD Meryem Marjana\\[2pt] AZOUGAGH Younes\par}
+
+\vfill
+{\large Décembre 2026\par}
+\end{titlepage}
+
+% ============================================================================
+\thispagestyle{fancy}
+\begin{abstract}
+\noindent Le zellige est une mosaïque marocaine de carreaux émaillés assemblés selon des règles géométriques précises.
+Quand une partie est détruite, la zone manquante n'a pas une seule « bonne » réponse : nous cherchons donc à
+\textbf{proposer plusieurs complétions cohérentes}. Nous comparons trois méthodes sur 983 images de zellige
+(128\,$\times$\,128) : l'algorithme classique \textbf{Telea} (OpenCV), un \textbf{GAN} d'inpainting (U-Net à convolutions
+dilatées + PatchGAN) et un \textbf{VQ-VAE + PixelCNN} qui tire au sort les « tesselles » manquantes. Sur 9 configurations de
+trous (3 formes $\times$ 10/20/40\,\%), le GAN est le plus fidèle (PSNR 12,73\,dB, SSIM 0,818, LPIPS 0,124) et le plus rapide
+(2,4\,ms), mais ses 4 propositions sont presque identiques. Le PixelCNN est presque aussi fidèle pour l'œil (LPIPS 0,142),
+dix fois plus varié, et sa meilleure proposition sur 4 dépasse le GAN pour les trous de 40\,\%. Tout tourne sur un GPU T4
+avec moins de 3,1\,Go de mémoire. Une démo Gradio permet de marquer une zone et d'obtenir 4 propositions.
+\end{abstract}
+
+\vspace{0.4cm}
+{\small\tableofcontents}
+
+% ============================================================================
+\section{Introduction}
+
+Le \textbf{zellige} est une mosaïque de carreaux de terre cuite émaillée, taillés à la main et assemblés selon des règles
+géométriques précises (étoiles à 8, 12 ou 16 branches, symétries). Avec le temps, des carreaux tombent ou se brisent. Avant
+toute restauration, il serait utile de \textbf{visualiser plusieurs hypothèses} pour la zone manquante.
+
+C'est un problème d'\textbf{inpainting} : à partir d'une image dont une zone est effacée (le \emph{trou}), produire une image
+complète. La zone effacée est perdue ; il n'existe pas une seule « bonne » réponse. L'objectif du projet est donc de
+\textbf{proposer plusieurs complétions cohérentes}, et non une seule. Nous comparons trois familles de méthodes, de la plus
+simple à la plus générative :
+\begin{enumerate}
+  \item \textbf{OpenCV Telea} : un algorithme classique, sans apprentissage ;
+  \item un \textbf{GAN} (réseau génératif adverse) qui apprend à compléter en une seule passe ;
+  \item un \textbf{VQ-VAE + PixelCNN} qui transforme l'image en « tesselles » de code et tire au sort les tesselles
+        manquantes une à une.
+\end{enumerate}
+Nous mesurons la fidélité (\textbf{PSNR, SSIM, LPIPS}), la \textbf{diversité} des propositions, le \textbf{temps} et la
+\textbf{mémoire GPU}, en étudiant l'effet de la \textbf{taille du trou}. Contrainte : tout doit tourner sur Kaggle avec au
+plus 12\,Go de mémoire GPU. Une \textbf{démo Gradio} permet de charger une image, de marquer la zone abîmée et d'obtenir
+4 propositions.
+
+% ============================================================================
+\section{Données et protocole}
+
+\paragraph{Données.} Dataset Kaggle \emph{Moroccan Zellige} (licence ODbL / DbCL) : 1\,560 images 256\,$\times$\,256.
+Nous gardons uniquement les \textbf{983 vrais zelliges} (classe \texttt{true}), avec le découpage d'origine :
+\textbf{697 entraînement / 143 validation / 143 test}. Les images sont réduites en \textbf{128\,$\times$\,128} (bicubique)
+pour tenir dans le budget de calcul.
+
+\paragraph{Trous.} Pour l'évaluation, les trous sont \textbf{fixés une fois pour toutes} (graine 2026) afin que toutes les
+méthodes soient jugées sur exactement les mêmes images : 3 formes --- \textbf{central} (carré au centre), \textbf{carré}
+(position aléatoire), \textbf{irrégulier} (traits épais façon fissures) --- $\times$ 3 tailles (\textbf{10, 20, 40\,\%} de
+l'image), soit \textbf{9 configurations} $\times$ 143 images. À l'entraînement, chaque image reçoit un nouveau trou tiré au
+hasard (forme au hasard, 5 à 45\,\%). Le masque est binaire (1 = pixel effacé) ; les pixels connus ne sont jamais modifiés :
+la sortie d'un modèle n'est gardée que dans le trou.
+
+\paragraph{Mesures.}
+\begin{itemize}
+  \item \textbf{PSNR} (dB, $\uparrow$) : écart pixel à pixel avec l'original, calculé \textbf{uniquement dans le trou} ;
+  \item \textbf{SSIM} (0 à 1, $\uparrow$) : ressemblance de structure (contrastes, contours), sur l'image entière ;
+  \item \textbf{LPIPS} ($\downarrow$) : distance « perceptive » mesurée par un réseau pré-entraîné (AlexNet), plus proche du
+        jugement humain ;
+  \item \textbf{Diversité} ($\uparrow$) : écart moyen (échelle 0--255) entre les 4 propositions d'une même image, dans le trou ;
+        aussi mesurée en LPIPS ;
+  \item \textbf{Meilleure des 4} : pour chaque image, la proposition la plus proche de l'original ;
+  \item \textbf{Temps} par proposition et \textbf{pic de mémoire GPU}.
+\end{itemize}
+PSNR, SSIM et LPIPS sont calculés sur la \textbf{proposition 1} de chaque méthode, pour une comparaison équitable.
+Toutes les expériences ont tourné sur un GPU \textbf{NVIDIA T4} (Kaggle).
+
+% ============================================================================
+\section{Méthodes}
+
+\subsection{Référence : OpenCV Telea}
+L'algorithme de \textbf{Telea} \cite{telea} remplit le trou du bord vers le centre : chaque pixel reçoit une moyenne pondérée
+de ses voisins déjà connus, en suivant la direction des contours. Il n'apprend rien et n'a aucun hasard : \textbf{une seule
+réponse}, toujours la même. Il sert de référence : une méthode apprise doit faire mieux pour justifier son coût.
+(Navier-Stokes, testé aussi, donne des résultats quasi identiques : 11,89\,dB contre 11,90\,dB.)
+
+\subsection{GAN d'inpainting}
+\textbf{Générateur} : un \textbf{U-Net} (encodeur-décodeur avec connexions directes entre niveaux de même taille) qui reçoit
+5 canaux : l'image trouée (3), le masque (1) et un \textbf{bruit} aléatoire (1), censé produire des propositions différentes.
+\textbf{Discriminateur} : un \textbf{PatchGAN} \cite{pix2pix} qui juge, case par case (14\,$\times$\,14), si chaque morceau
+d'image est vrai ou généré ; une normalisation spectrale \cite{miyato} stabilise l'entraînement. \textbf{Perte} du
+générateur :
+\[
+  \mathcal{L}_G \;=\; 100 \times \mathcal{L}_{1}^{\text{trou}} \;+\; \mathcal{L}_{\text{adv}}^{\text{hinge}},
+\]
+c'est-à-dire rester proche de l'original dans le trou tout en trompant le discriminateur.
+\begin{itemize}
+  \item \textbf{v1} : 150 epochs, 18\,min, pic 2,03\,Go. Mieux que Telea sur 9/9 configurations (+0,47\,dB), mais motif
+        quadrillé et flou.
+  \item \textbf{v2} : ajout de \textbf{4 blocs résiduels dilatés} (dilatations 1, 2, 4, 8) au niveau 16\,$\times$\,16
+        \cite{yu}. Une convolution dilatée « regarde plus loin » sans ajouter de paramètres : le réseau voit davantage de
+        contexte autour du trou. 300 epochs, sélection sur le SSIM de validation, 40\,min, pic 2,21\,Go, 10,07\,M paramètres.
+        \textbf{Version finale.}
+\end{itemize}
+
+\subsection{VQ-VAE + PixelCNN}
+Cette méthode procède en deux temps, sur le principe d'un \textbf{jeu de tesselles} :
+\begin{enumerate}
+  \item \textbf{VQ-VAE} \cite{vqvae} (0,83\,M paramètres) : un encodeur réduit l'image 128\,$\times$\,128 en une grille
+        \textbf{32\,$\times$\,32} ; chaque case est remplacée par le plus proche des \textbf{512 codes} d'un dictionnaire appris
+        (chaque code $\approx$ un petit motif de 4\,$\times$\,4 pixels). Un décodeur reconstruit l'image à partir de la grille.
+        Reconstruction en validation : \textbf{PSNR 20,8\,dB, SSIM 0,842}, les 512 codes utilisés ; 7,6\,min, 0,37\,Go.
+  \item \textbf{PixelCNN conditionnel} \cite{pixelcnn} (7,0\,M paramètres, 12 couches \emph{gated}, sans angle mort) : il
+        apprend la probabilité de chaque code sachant les codes déjà placés (au-dessus et à gauche) et le \textbf{contexte}
+        des codes connus autour du trou (branche non causale à convolutions dilatées). Pour compléter, on \textbf{tire au sort}
+        les codes du trou un par un, dans l'ordre de lecture, puis on décode. Chaque tirage donne une proposition différente :
+        c'est ce qui crée la diversité. Le trou est d'abord pré-rempli par Telea, et une marge d'une case autour du trou est
+        redessinée.
+\end{enumerate}
+Le PixelCNN a été entraîné 100 epochs (58\,min, pic 2,63\,Go) sur les codes des 697 images $\times$ 8 symétries, avec une
+banque de 20\,000 trous aléatoires. Il \textbf{sur-apprend} : la perte de validation est minimale à l'epoch 25 (4,66, soit une
+hésitation entre $\approx$\,100 codes par case) puis remonte (5,50) pendant que la perte d'entraînement continue de baisser
+(3,03). Le modèle de l'epoch 25 est conservé.
+
+\paragraph{Température.} Au moment du tirage, on divise les scores du réseau par une température $T$ : $T<1$ rend le tirage
+plus « prudent ». Nous avons testé $T = 1{,}0$ ; $0{,}7$ ; $0{,}5$ sans réentraîner. Une accélération du tirage (ne calculer, à
+chaque case, que les images dont le trou contient cette case) donne les mêmes résultats en 2 fois moins de temps.
+
+% ============================================================================
+\section{Résultats}
+
+\subsection{Tableau général}
+Le tableau~\ref{tab:general} donne les moyennes sur les 9 configurations (143 images de test $\times$ 9 trous, 4 propositions
+par image).
+
+\begin{table}[H]
+\centering
+\caption{Résultats moyens sur l'ensemble de test (meilleure valeur en gras).}
+\label{tab:general}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Méthode & PSNR trou (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Diversité $\uparrow$ & Div. LPIPS $\uparrow$
+        & Temps / prop. & Pic GPU \\
+\midrule
+Telea (OpenCV)              & 11,90 & 0,784 & 0,249 & 0 & 0 & 11\,ms (CPU) & --- \\
+GAN v2                      & \meilleur{12,73} & \meilleur{0,818} & \meilleur{0,124} & 7,2 & 0,005 & \meilleur{2,4\,ms} & 2,2\,Go \\
+VQ-VAE + PixelCNN, $T=1{,}0$ & 9,17 & 0,748 & 0,142 & \meilleur{69,9} & 0,092 & 428\,ms & 2,8\,Go \\
+VQ-VAE + PixelCNN, $T=0{,}7$ & 9,38 & 0,754 & 0,151 & 67,1 & \meilleur{0,104} & 430\,ms & 2,8\,Go \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Fidélité.} Le \textbf{GAN v2} est le meilleur sur toutes les mesures de fidélité : +0,83\,dB de PSNR et +0,034 de
+SSIM par rapport à Telea, meilleur sur les \textbf{9 configurations}. Le PixelCNN est nettement en dessous de Telea en PSNR
+($\approx$\,9,4\,dB contre 11,9\,dB). \textbf{Mais le LPIPS raconte une autre histoire} : pour l'œil, le PixelCNN (0,142) est
+bien plus proche de l'original que Telea (0,249) et proche du GAN (0,124). Le PSNR récompense le flou : une moyenne de couleurs
+est « en moyenne » proche de n'importe quelle réponse, alors qu'une texture nette mais décalée est lourdement pénalisée. Le
+LPIPS \cite{lpips}, qui compare des contours et des textures, pénalise au contraire le flou de Telea. Les deux mesures sont
+complémentaires, et juger le PixelCNN au seul PSNR serait injuste.
+
+\paragraph{Diversité.} Telea n'a aucune diversité. Les 4 propositions du GAN sont \textbf{presque identiques} (7,2/255) : le
+générateur a appris à ignorer son bruit d'entrée, car la perte $L_1$ ($\times$\,100) récompense une réponse moyenne unique
+(\emph{effondrement des modes}). Le PixelCNN produit des propositions \textbf{dix fois plus variées} (67/255 à $T=0{,}7$).
+
+\paragraph{Coût.} Le GAN complète une image en \textbf{2,4\,ms}, Telea en 11\,ms (CPU), le PixelCNN en $\approx$\,430\,ms par
+proposition, car il décide case par case (jusqu'à 1\,024 passages du réseau). Toutes les méthodes restent très loin de la
+limite de 12\,Go (pic : 3,1\,Go pour le PixelCNN).
+
+\subsection{Effet de la taille du trou}
+
+\begin{table}[H]
+\centering
+\caption{Effet de la taille du trou (moyenne des 3 formes).}
+\label{tab:taille}
+\small
+\begin{tabular}{l ccc ccc ccc}
+\toprule
+& \multicolumn{3}{c}{PSNR (dB) $\uparrow$} & \multicolumn{3}{c}{SSIM $\uparrow$} & \multicolumn{3}{c}{LPIPS $\downarrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Méthode & 10\,\% & 20\,\% & 40\,\% & 10\,\% & 20\,\% & 40\,\% & 10\,\% & 20\,\% & 40\,\% \\
+\midrule
+Telea          & 12,11 & 11,85 & 11,73 & 0,910 & 0,817 & 0,624 & 0,119 & 0,225 & 0,405 \\
+GAN v2         & \meilleur{12,87} & \meilleur{12,72} & \meilleur{12,59} & \meilleur{0,926} & \meilleur{0,848} & \meilleur{0,680}
+               & \meilleur{0,049} & \meilleur{0,102} & \meilleur{0,219} \\
+PixelCNN $T=1{,}0$ & 9,30 & 9,22 & 9,00 & 0,891 & 0,785 & 0,568 & 0,069 & 0,125 & 0,230 \\
+PixelCNN $T=0{,}7$ & 9,56 & 9,37 & 9,19 & 0,894 & 0,789 & 0,579 & 0,071 & 0,134 & 0,248 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item Toutes les méthodes se dégradent quand le trou grandit ; le \textbf{SSIM} chute fortement (0,91 $\to$ 0,62 pour Telea)
+        car il est mesuré sur l'image entière et la part inventée augmente.
+  \item L'avance du GAN v2 sur Telea \textbf{grandit avec le trou} en SSIM (+0,016 à 10\,\% ; +0,056 à 40\,\%) : c'est là que
+        les blocs dilatés, qui voient plus loin, sont utiles.
+  \item La diversité évolue en sens inverse : elle \textbf{baisse} pour le GAN (8,9 $\to$ 5,6) et \textbf{monte} pour le
+        PixelCNN (65 $\to$ 69) : plus il y a de cases à tirer, plus les propositions s'écartent.
+  \item En LPIPS, Telea s'effondre (0,12 $\to$ 0,41) : son flou devient très visible. Le \textbf{GAN v2 est le meilleur sur
+        7 configurations sur 9} ; sur les grands trous carrés et centraux (40\,\%), le \textbf{PixelCNN $T=1{,}0$ le rattrape}
+        (0,232 contre 0,241 pour le carré, égalité pour le central).
+  \item Les trous irréguliers (fissures) sont les plus faciles (pixels connus toujours proches), sauf pour le PixelCNN : un
+        trou fin touche beaucoup de cases de sa grille 32\,$\times$\,32.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{lpips_taille_trou.png}
+\caption{LPIPS en fonction de la taille du trou, pour chaque forme (plus bas = mieux).}
+\label{fig:taille}
+\end{figure}
+
+\subsection{Exemples visuels}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{gan_exemples_v2.png}
+\caption{Trou central 10 / 20 / 40\,\% : image abîmée, Telea, GAN v2, originale.}
+\label{fig:exemples}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{gan_propositions_v2.png}
+\caption{GAN v2, trou central 40\,\% : les 4 propositions (graines différentes) sont presque identiques.}
+\label{fig:gan4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{vqvae_temperature_propositions.png}
+\caption{VQ-VAE + PixelCNN, trou central 40\,\% : 4 propositions pour chaque température (1,0 / 0,7 / 0,5), à comparer à
+l'original (à droite).}
+\label{fig:vq4}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Telea} : un flou de couleurs moyennes qui s'étire depuis les bords ; aucun contour net.
+  \item \textbf{GAN v2} : de vraies \textbf{tesselles arrondies séparées par des joints clairs}, aux bonnes couleurs, mais un
+        motif \textbf{générique} : l'étoile ne se prolonge pas dans le trou, et le raccord reste visible pour les grands trous.
+  \item \textbf{PixelCNN} : 4 propositions \textbf{réellement différentes}, mais un aspect de \textbf{granito} : des taches de
+        couleurs juxtaposées, sans ligne droite ni étoile, avec parfois des couleurs absentes de l'image. En baissant la
+        température, les taches grossissent et les couleurs se rapprochent du contexte ; à $T=0{,}5$, une proposition devient
+        presque uniforme.
+\end{itemize}
+
+\subsection{Température du PixelCNN}
+
+\begin{table}[H]
+\centering
+\caption{Effet de la température du tirage (moyennes des 9 configurations ; LPIPS non calculé pour $T=0{,}5$).}
+\label{tab:temperature}
+\begin{tabular}{cccccc}
+\toprule
+Température & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Diversité $\uparrow$ & Temps / prop. \\
+\midrule
+1,0 & 9,17 & 0,748 & \meilleur{0,142} & \meilleur{69,9} & 428\,ms \\
+0,7 & \meilleur{9,38} & 0,754 & 0,151 & 67,1 & 430\,ms \\
+0,5 & 9,37 & \meilleur{0,757} & --- & 62,2 & 429\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Baisser la température donne le compromis attendu --- un peu plus de fidélité en PSNR/SSIM, un peu moins de diversité --- mais
+l'effet est \textbf{petit} (+0,2\,dB). En LPIPS, l'ordre s'inverse : $T=1{,}0$ est meilleur que $T=0{,}7$, car les taches
+uniformes sont plus proches « en moyenne » mais moins riches en texture. $T=0{,}7$ est gardé pour la démo pour ses couleurs plus
+proches du contexte. La limite du PixelCNN ne vient donc pas du tirage mais de \textbf{ce qu'il a appris} (sur-apprentissage,
+697 images, aucune vue d'ensemble de la géométrie).
+
+\subsection{Le compromis fidélité / diversité}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{compromis_final.png}
+\caption{Compromis fidélité / diversité en LPIPS (moyenne des 9 configurations) : en bas = plus fidèle, à droite = plus varié.}
+\label{fig:compromis}
+\end{figure}
+
+La figure~\ref{fig:compromis} résume le projet : \textbf{Telea} (en haut à gauche) n'est ni fidèle ni varié ; le \textbf{GAN v2}
+(en bas à gauche) est fidèle mais sans diversité ; le \textbf{PixelCNN} (en bas à droite) est presque aussi fidèle pour l'œil et
+\textbf{vingt fois plus varié} en LPIPS. Aucune méthode n'atteint le coin idéal.
+
+\paragraph{Meilleure des 4.} Si l'on garde, pour chaque image, la proposition la plus proche de l'original, le GAN ne gagne
+presque rien (LPIPS 0,124 $\to$ 0,121) puisque ses 4 propositions sont identiques. Le PixelCNN $T=1{,}0$ gagne nettement
+(LPIPS 0,142 $\to$ 0,128 ; PSNR 9,17 $\to$ 9,63\,dB) et, \textbf{pour les trous de 40\,\%, sa meilleure proposition est plus
+proche de l'original que celle du GAN} (LPIPS 0,212 contre 0,217). Proposer plusieurs versions a donc une valeur mesurable :
+parmi 4 tirages variés, l'un tombe souvent plus près de la vérité que la réponse unique du GAN.
+
+% ============================================================================
+\section{Démonstration}
+
+L'application Gradio « \emph{Atelier de restauration de zellige} » (\texttt{demo/app.py}) permet de : (1) charger une photo ou
+une image de test ; (2) peindre la zone abîmée au pinceau, ou choisir un trou automatique (central, carré, fissures,
+5--45\,\%) ; (3) choisir la méthode, la graine et la température ; (4) obtenir \textbf{4 propositions} côte à côte, avec le
+temps de calcul et la diversité. Toute image est recadrée au carré central puis réduite en 128\,$\times$\,128. Un
+avertissement reste affiché : \emph{« Ces images sont des propositions plausibles, pas une reconstitution historique. »}
+Lancée sur Kaggle (GPU T4) avec un lien public, elle répond en quelques millisecondes pour le GAN et en $\approx$\,4\,s pour
+les 4 propositions du PixelCNN.
+
+% ============================================================================
+\section{Limites et éthique}
+
+\begin{itemize}
+  \item \textbf{Aucune méthode ne retrouve la géométrie} du zellige. Les modèles apprennent des textures locales (tesselles,
+        joints, couleurs), pas la règle globale du motif. Les mesures pixel à pixel pénalisent d'ailleurs toute proposition
+        plausible mais différente de l'original.
+  \item \textbf{Données} : 697 images d'entraînement en 128\,$\times$\,128, surtout des photos de « catalogue », parfois avec
+        filigrane ; des dégâts \textbf{simulés} par des masques, différents de l'usure réelle.
+  \item \textbf{Diversité du GAN} quasi nulle (effondrement des modes) et \textbf{sur-apprentissage} du PixelCNN.
+  \item \textbf{Éthique} : une complétion plausible peut être prise pour la vérité historique. Le projet affiche un
+        avertissement permanent, montre toujours l'image abîmée, propose plusieurs versions et présente l'outil comme une aide
+        pour \textbf{explorer des hypothèses}, jamais pour décider d'une restauration sans artisans (maâlems) ni sources
+        historiques. Les images du dataset ne sont pas redistribuées. Coût total $\approx$\,5--6\,h de GPU T4. Détails :
+        \texttt{docs/ethique.md}, \texttt{docs/model\_card.md}.
+\end{itemize}
+
+% ============================================================================
+\section{Conclusion et perspectives}
+
+Les trois méthodes illustrent un \textbf{compromis entre fidélité et diversité}. Telea est simple, flou et unique. Le
+\textbf{GAN v2} est le plus fidèle sur toutes les mesures et le plus rapide, mais ne propose en pratique qu'une seule réponse.
+Le \textbf{VQ-VAE + PixelCNN} répond le mieux à l'objectif « plusieurs complétions » : ses propositions sont vraiment
+différentes et, pour l'œil, presque aussi fidèles que celles du GAN --- et même meilleures en « meilleure des 4 » pour les
+grands trous --- au prix d'un PSNR plus faible et d'un calcul 200 fois plus lent. Le choix de la mesure compte : le PSNR
+favorise le flou, le LPIPS les textures. Aucune méthode ne prolonge le motif étoilé.
+
+\paragraph{Perspectives.}
+\begin{enumerate}
+  \item \textbf{Régulariser} le PixelCNN (modèle plus petit, \emph{dropout}) ou l'entraîner sur plus de données ;
+  \item forcer la diversité du GAN (perte de diversité, \emph{mode seeking}) ;
+  \item exploiter la \textbf{régularité du zellige} : copier un morceau semblable ailleurs dans l'image, ou utiliser la
+        période du motif ;
+  \item travailler en plus haute résolution, avec de vraies photos de zelliges abîmés ;
+  \item partir d'un grand modèle pré-entraîné (par exemple de diffusion), dans la limite des 12\,Go.
+\end{enumerate}
+
+% ============================================================================
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{telea} A.~Telea. An image inpainting technique based on the fast marching method. \emph{Journal of Graphics Tools}, 2004.
+\bibitem{pix2pix} P.~Isola, J.-Y.~Zhu, T.~Zhou, A.~A.~Efros. Image-to-image translation with conditional adversarial networks. \emph{CVPR}, 2017.
+\bibitem{miyato} T.~Miyato, T.~Kataoka, M.~Koyama, Y.~Yoshida. Spectral normalization for generative adversarial networks. \emph{ICLR}, 2018.
+\bibitem{yu} F.~Yu, V.~Koltun. Multi-scale context aggregation by dilated convolutions. \emph{ICLR}, 2016.
+\bibitem{vqvae} A.~van den Oord, O.~Vinyals, K.~Kavukcuoglu. Neural discrete representation learning. \emph{NeurIPS}, 2017.
+\bibitem{pixelcnn} A.~van den Oord, N.~Kalchbrenner, O.~Vinyals, L.~Espeholt, A.~Graves, K.~Kavukcuoglu. Conditional image generation with PixelCNN decoders. \emph{NeurIPS}, 2016.
+\bibitem{lpips} R.~Zhang, P.~Isola, A.~A.~Efros, E.~Shechtman, O.~Wang. The unreasonable effectiveness of deep features as a perceptual metric. \emph{CVPR}, 2018.
+\bibitem{dataset} Dataset \emph{Moroccan Zellige}, Kaggle (\texttt{anassiguedmi/moroccan-zellige}), licence ODbL 1.0 / DbCL 1.0.
+\end{thebibliography}
+
+\noindent{\small\emph{Code, résultats et démo : dépôt \texttt{ayakorchi1/inpainting-patrimoine}. Travail réalisé avec l'aide
+d'un assistant d'IA (Claude) pour le code et la rédaction.}}
+
+\end{document}

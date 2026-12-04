@@ -964,3 +964,21 @@ un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live
 Les 143 images de test sont sur le PC dans `data/processed/exemples_test/` (`000.png` à `142.png`), avec une planche numérotée
 `planche_143_images_test.png`. Ce dossier n'est **pas** dans Git (images du dataset non redistribuées). Le numéro sur la planche
 est le même que celui du curseur « Exemple » de la démo ; on peut aussi charger directement le fichier PNG.
+
+## 10) Rapport final en LaTeX
+
+- Le rapport officiel est maintenant **`report/rapport.tex` → `report/rapport.pdf`**, mis en page avec **LaTeX** (le logiciel utilisé
+  pour les articles scientifiques) : page de titre avec les noms **KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes**, résumé,
+  table des matières, sections numérotées, tableaux et figures numérotés, références numérotées [1]…[8].
+- Longueur : page de titre + **7 pages** (le guide demande 6 à 8).
+- Contenu identique à `report/rapport.md` (version Markdown gardée comme brouillon).
+- **Pour le refaire** après une modification : soit sur Overleaf (envoyer `rapport.tex` + les images de `results/`),
+  soit avec Tectonic : `tectonic -X compile report/rapport.tex`.
+
+### Questions probables du jury
+1. **« Pourquoi LaTeX ? »** C'est l'outil standard des rapports scientifiques : numérotation automatique des sections, figures,
+   tableaux et références, et formules mathématiques propres (par exemple la perte du GAN).
+2. **« Que veulent dire les flèches ↑ et ↓ dans les tableaux ? »** ↑ : plus la valeur est haute, mieux c'est (PSNR, SSIM, diversité) ;
+   ↓ : plus elle est basse, mieux c'est (LPIPS).
+3. **« Pourquoi certaines cases ont un tiret ? »** La mesure n'a pas été calculée (LPIPS pour T = 0,5) ou n'a pas de sens
+   (mémoire GPU de Telea, qui tourne sur processeur).

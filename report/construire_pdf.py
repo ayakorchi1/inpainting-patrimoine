@@ -1,4 +1,5 @@
-"""Construit report/rapport.pdf à partir de report/rapport.md (Markdown -> HTML -> PDF avec Chrome ou Edge sans fenêtre).
+"""Ancienne version simple : construit report/rapport_simple.pdf à partir de report/rapport.md
+(le rapport officiel est report/rapport.tex -> report/rapport.pdf, compilé avec LaTeX) (Markdown -> HTML -> PDF avec Chrome ou Edge sans fenêtre).
 
 Utilisation : python report/construire_pdf.py
 Besoin : le paquet Python `markdown` et Google Chrome ou Microsoft Edge installés.
@@ -13,7 +14,7 @@ import markdown
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(ICI, "rapport.md")
-PDF = os.path.join(ICI, "rapport.pdf")
+PDF = os.path.join(ICI, "rapport_simple.pdf")
 NAVIGATEURS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
                shutil.which("chrome") or "", shutil.which("chromium") or "", shutil.which("google-chrome") or ""]
