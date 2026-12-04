@@ -1,0 +1,7 @@
+{
+  "pic_memoire_gpu_Go": 2.755,
+  "limite_Go": 12,
+  "respecte_limite": true,
+  "images_en_parallele": 572,
+  "rapide": true
+}
