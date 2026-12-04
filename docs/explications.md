@@ -792,8 +792,8 @@ Par taille de trou (PSNR / diversité) :
 
 ## 7) Démo Gradio
 
-> Statut : application écrite et testée en local (sur de faux modèles). **À lancer sur Kaggle** avec les vrais modèles
-> (`notebooks/05_demo_gradio.ipynb`).
+> Statut : **fonctionne sur Kaggle avec les vrais modèles** (4 décembre 2026, GPU T4, `notebooks/05_demo_gradio.ipynb`,
+> lien public `gradio.live`). Les 3 méthodes sont trouvées et les 143 images de test sont proposées en exemple.
 
 ### Ce qu'on a fait
 - `demo/app.py` : l'application **« Atelier de restauration de zellige »**, faite avec **Gradio** (une bibliothèque Python
@@ -831,7 +831,14 @@ Par taille de trou (PSNR / diversité) :
 ### Test réalisé
 Sur CPU, avec de faux modèles (non entraînés) et de fausses images : chargement d'un exemple, dessin au pinceau dans le navigateur,
 calcul des 4 propositions avec chaque méthode, message d'erreur si aucune zone n'est peinte. Tout fonctionne.
-Les vraies images (avec les modèles entraînés) seront produites sur Kaggle.
+
+Puis sur Kaggle, avec les vrais modèles : image de test n° 5, trou carré 20 % placé automatiquement, GAN v2.
+Les 4 propositions remplissent le trou avec des tesselles et des joints aux bonnes couleurs (bleu, brun, noir, crème),
+mais elles sont presque identiques entre elles et un peu plus floues que le reste de l'image : exactement ce que disent les chiffres
+(PSNR le meilleur des 3 méthodes, diversité ≈ 7/255).
+
+**Attention, deux liens s'affichent** : le lien local (`127.0.0.1:7860`) désigne l'ordinateur de Kaggle et ne marche pas depuis
+un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live` (valable tant que la cellule tourne, 72 h maximum).
 
 ### Questions probables du jury (démo)
 1. **« Que se passe-t-il si on donne une grande photo prise avec un téléphone ? »**
