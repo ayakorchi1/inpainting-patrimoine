@@ -11,10 +11,19 @@ et comparer trois familles de méthodes : un algorithme classique (**OpenCV Tele
 143 images de test × 9 types de trous (central, carré, irrégulier × 10 / 20 / 40 %), 4 propositions par image.
 Moyennes sur les 9 configurations :
 
-<!-- TABLEAU_RESULTATS -->
+| Méthode | PSNR trou (dB) ↑ | SSIM ↑ | LPIPS ↓ | Diversité (/255) ↑ | Diversité LPIPS ↑ | Temps / proposition | Pic GPU |
+|---|---|---|---|---|---|---|---|
+| Telea (OpenCV) | 11,90 | 0,784 | 0,249 | 0 | 0 | 11 ms (CPU) | — |
+| GAN v2 | **12,73** | **0,818** | **0,124** | 7,2 | 0,005 | **2,4 ms** | 2,2 Go |
+| VQ-VAE + PixelCNN, T = 1,0 | 9,17 | 0,748 | 0,142 | **69,9** | 0,092 | 428 ms | 2,8 Go |
+| VQ-VAE + PixelCNN, T = 0,7 | 9,38 | 0,754 | 0,151 | 67,1 | **0,104** | 430 ms | 2,8 Go |
+
+↑ = plus haut est mieux, ↓ = plus bas est mieux. Tableau complet : `results/comparaison_finale.csv`.
+
+![Compromis fidélité / diversité](results/compromis_final.png)
 
 **À retenir :** le **GAN v2** est le plus fidèle mais ses 4 propositions sont presque identiques ;
-le **PixelCNN** donne 4 propositions vraiment différentes mais moins fidèles (aspect « granito », aucune géométrie) ;
+le **PixelCNN** donne 4 propositions vraiment différentes, mauvaises en PSNR mais presque aussi fidèles que le GAN pour l'œil (LPIPS), avec un aspect « granito » et aucune géométrie ;
 **Telea** est une bonne référence floue, sans aucune diversité. C'est un **compromis fidélité / diversité**.
 Aucune méthode ne prolonge le motif étoilé : la zone effacée est perdue, les modèles inventent.
 

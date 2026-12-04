@@ -46,10 +46,18 @@ Détails : [data/README.md](../data/README.md).
 Protocole : 143 images de test × 9 trous fixes (central, carré, irrégulier × 10 / 20 / 40 %, graine 2026), 4 propositions par image.
 PSNR dans le trou, SSIM et LPIPS sur l'image entière (proposition 1) ; diversité = écart moyen entre les 4 propositions.
 
-<!-- TABLEAU_MODEL_CARD -->
+| Méthode | PSNR trou (dB) ↑ | SSIM ↑ | LPIPS ↓ | Diversité (/255) ↑ | Diversité LPIPS ↑ | Temps / proposition | Pic GPU |
+|---|---|---|---|---|---|---|---|
+| Telea (OpenCV) | 11,90 | 0,784 | 0,249 | 0 | 0 | 11 ms (CPU) | — |
+| GAN v2 | **12,73** | **0,818** | **0,124** | 7,2 | 0,005 | **2,4 ms** | 2,2 Go |
+| VQ-VAE + PixelCNN, T = 1,0 | 9,17 | 0,748 | 0,142 | **69,9** | 0,092 | 428 ms | 2,8 Go |
+| VQ-VAE + PixelCNN, T = 0,7 | 9,38 | 0,754 | 0,151 | 67,1 | **0,104** | 430 ms | 2,8 Go |
+
+Meilleure des 4 (LPIPS) : GAN v2 0,121 ; PixelCNN T = 1,0 0,128 (0,212 contre 0,217 pour le GAN sur les trous de 40 %).
+En LPIPS, le GAN v2 est le meilleur sur 7 configurations sur 9 ; le PixelCNN T = 1,0 le rattrape sur les grands trous carrés et centraux.
 
 Par taille de trou (PSNR / SSIM) : GAN v2 12,87 / 0,926 à 10 % → 12,59 / 0,680 à 40 % ;
-PixelCNN T = 0,7 : 9,56 / 0,894 → 9,19 / 0,579.
+PixelCNN T = 0,7 : 9,56 / 0,894 → 9,19 / 0,579. LPIPS : GAN v2 0,049 → 0,219 ; PixelCNN T = 1,0 0,069 → 0,230 ; Telea 0,119 → 0,405.
 
 ## 6. Limites connues
 - **Pas de géométrie** : aucun des deux modèles ne prolonge le motif étoilé ; ils produisent des textures locales plausibles

@@ -77,5 +77,9 @@ Environnement local : Windows + PowerShell.
   - Maquette HTML (artifact) : https://claude.ai/artifact/CBVZSBepQD9kwwnzHzaecF (propositions simulées).
 - Idées discutées avec l'étudiante (non commencées) : mesure « meilleure des 4 » (best-of-4 PSNR/SSIM, sans nouveau tirage) et méthode bonus « copie de motif » (exemplar / périodicité) pour avoir une proposition très proche de l'original.
 
+- **LPIPS + comparaison finale terminés** (`notebooks/06_lpips_comparaison_finale.ipynb`, Kaggle `ayakorchi/06-lpips-comparaison-finale`, entrées 01 + GAN v2 + 04b ; `src/metrics.py` : `creer_lpips`, `lpips_lot`, `diversite_lpips` ; LPIPS AlexNet image entière, proposition 1). Moyennes LPIPS / meilleure des 4 / diversité LPIPS : Telea 0,249 / 0,249 / 0 ; GAN v2 0,124 / 0,121 / 0,005 ; PixelCNN T1,0 0,142 / 0,128 / 0,092 ; T0,7 0,151 / 0,133 / 0,104. GAN meilleur 7/9 configs ; PixelCNN T1,0 rattrape à 40 % carré/central et sa meilleure des 4 bat le GAN à 40 % (0,212 vs 0,217). LPIPS inverse le verdict PSNR Telea vs PixelCNN (flou récompensé par le PSNR). Fichiers `results/resultats_lpips.csv`, `comparaison_finale*.csv`, `lpips_taille_trou.png`, `compromis_final.png`.
+- **Documents finaux écrits** : `README.md`, `docs/ethique.md`, `docs/model_card.md`, `docs/licences.md` complété, `report/rapport.md` → `report/rapport.pdf` (7 pages, `python report/construire_pdf.py` : Markdown → HTML → Chrome sans fenêtre ; images depuis `../results/`).
+- Kaggle : une session interactive (démo 05) ouverte bloque les calculs lancés par l'API (« Queued ») → arrêter la démo avant.
+
 ## À faire
-- LPIPS (Telea, GAN v2, VQ-VAE) ; docs/ (fiche modèle, éthique) ; rapport.
+- Support de soutenance (10 min) et plan de démo ; relancer la démo (notebook 05) le jour J.

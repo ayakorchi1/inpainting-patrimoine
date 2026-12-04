@@ -101,11 +101,19 @@ de temps.
 
 Moyennes sur les 9 configurations (143 images de test × 9 trous, 4 propositions par image) :
 
-<!-- TABLEAU_FINAL -->
+| Méthode | PSNR trou (dB) ↑ | SSIM ↑ | LPIPS ↓ | Diversité (/255) ↑ | Diversité LPIPS ↑ | Temps / proposition | Pic GPU |
+|---|---|---|---|---|---|---|---|
+| Telea (OpenCV) | 11,90 | 0,784 | 0,249 | 0 | 0 | 11 ms (CPU) | — |
+| GAN v2 | **12,73** | **0,818** | **0,124** | 7,2 | 0,005 | **2,4 ms** | 2,2 Go |
+| VQ-VAE + PixelCNN, T = 1,0 | 9,17 | 0,748 | 0,142 | **69,9** | 0,092 | 428 ms | 2,8 Go |
+| VQ-VAE + PixelCNN, T = 0,7 | 9,38 | 0,754 | 0,151 | 67,1 | **0,104** | 430 ms | 2,8 Go |
 
 **Fidélité.** Le **GAN v2** est le meilleur sur toutes les mesures de fidélité : +0,83 dB de PSNR et +0,034 de SSIM par rapport à
 Telea, meilleur sur les **9 configurations**. Le **PixelCNN** est nettement en dessous de Telea (≈ 9,4 dB contre 11,9 dB).
-<!-- PHRASE_LPIPS -->
+**Mais le LPIPS raconte une autre histoire** : pour l'œil, le PixelCNN (0,142) est **bien plus proche de l'original que Telea** (0,249)
+et proche du GAN (0,124). Le PSNR récompense le flou : une moyenne de couleurs est « en moyenne » proche de n'importe quelle réponse,
+alors qu'une texture nette mais décalée est lourdement pénalisée. Le LPIPS, qui compare des contours et des textures, pénalise
+au contraire le flou de Telea. Les deux mesures sont donc complémentaires, et juger le PixelCNN au seul PSNR serait injuste.
 
 **Diversité.** Telea n'a aucune diversité (une seule réponse). Les 4 propositions du GAN sont **presque identiques** (7,2 / 255) :
 le générateur a appris à ignorer son bruit d'entrée, car la perte L1 (× 100) récompense une réponse moyenne unique. Le PixelCNN
@@ -123,7 +131,12 @@ car il décide case par case (jusqu'à 1 024 passages du réseau). Toutes les m�
 | GAN v2 | **12,87** | **12,72** | **12,59** | **0,926** | **0,848** | **0,680** | 8,9 | 5,6 |
 | PixelCNN T = 0,7 | 9,56 | 9,37 | 9,19 | 0,894 | 0,789 | 0,579 | 65,2 | 68,6 |
 
-<!-- TABLEAU_LPIPS_TAILLE -->
+| LPIPS ↓ | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| Telea | 0,119 | 0,225 | 0,405 |
+| GAN v2 | **0,049** | **0,102** | **0,219** |
+| PixelCNN T = 1,0 | 0,069 | 0,125 | 0,230 |
+| PixelCNN T = 0,7 | 0,071 | 0,134 | 0,248 |
 
 - Toutes les méthodes se dégradent quand le trou grandit ; le **SSIM** chute fortement (0,91 → 0,62 pour Telea) car il est mesuré
   sur l'image entière et la part inventée augmente.
@@ -134,7 +147,11 @@ car il décide case par case (jusqu'à 1 024 passages du réseau). Toutes les m�
 - La **forme** compte aussi : les trous irréguliers (fissures) sont les plus faciles pour toutes les méthodes (pixels connus toujours
   proches), sauf pour le PixelCNN qui ne profite pas de cet avantage, car un trou fin touche beaucoup de cases de sa grille 32 × 32.
 
-<!-- FIGURE_LPIPS_TAILLE -->
+- En LPIPS, Telea s'effondre avec la taille du trou (0,12 → 0,41) : son flou devient très visible. Le **GAN v2 est le meilleur sur
+  7 configurations sur 9** ; sur les grands trous carrés et centraux (40 %), le **PixelCNN T = 1,0 le rattrape** (0,232 contre 0,241
+  pour le carré, égalité pour le central).
+
+![LPIPS en fonction de la taille du trou, pour chaque forme (plus bas = mieux).](../results/lpips_taille_trou.png)
 
 ## 4.3 Exemples visuels
 
@@ -160,16 +177,27 @@ car il décide case par case (jusqu'à 1 024 passages du réseau). Toutes les m�
 | **0,7** | **9,38** | 0,754 | 67,1 |
 | 0,5 | 9,37 | **0,757** | 62,2 |
 
+En LPIPS, l'ordre s'inverse : T = 1,0 (0,142) est **meilleur** que T = 0,7 (0,151). Baisser la température agrandit les taches
+de couleur uniforme : plus proche « en moyenne » (PSNR), mais moins riche en texture (LPIPS).
+
 Baisser la température donne le compromis attendu — un peu plus de fidélité, un peu moins de diversité — mais l'effet est
-**petit** (+0,2 dB). **T = 0,7** est retenu : même PSNR que 0,5, plus de diversité, pas de proposition uniforme. La limite du
+**petit** (+0,2 dB) et dépend de la mesure. **T = 0,7** est gardé pour la démo, pour ses couleurs plus proches du contexte à l'œil ; T = 1,0 reste le meilleur réglage en LPIPS. La limite du
 PixelCNN ne vient donc pas du tirage mais de **ce qu'il a appris** (sur-apprentissage, 697 images, aucune vue d'ensemble de la
 géométrie).
 
 ## 4.5 Le compromis fidélité / diversité
 
-<!-- FIGURE_COMPROMIS -->
+![Compromis fidélité / diversité, en LPIPS (moyenne des 9 configurations) : en bas = plus fidèle, à droite = plus varié.](../results/compromis_final.png)
 
-<!-- PARAGRAPHE_MEILLEURE4 -->
+Le graphique résume le projet : **Telea** (en haut à gauche) n'est ni fidèle ni varié ; le **GAN v2** (en bas à gauche) est fidèle
+mais sans diversité ; le **PixelCNN** (en bas à droite) est presque aussi fidèle pour l'œil et **vingt fois plus varié**.
+Aucune méthode n'atteint le coin idéal (en bas à droite et plus bas encore).
+
+**Meilleure des 4.** Si l'on garde, pour chaque image, la proposition la plus proche de l'original, le GAN ne gagne presque rien
+(LPIPS 0,124 → 0,121 ; PSNR +0,02 dB) puisque ses 4 propositions sont identiques. Le PixelCNN T = 1,0 gagne nettement
+(LPIPS 0,142 → 0,128 ; PSNR 9,17 → 9,63 dB) et, **pour les trous de 40 %, sa meilleure proposition est plus proche de l'original
+que celle du GAN** (LPIPS 0,212 contre 0,217). Autrement dit, proposer plusieurs versions a une valeur mesurable : parmi 4 tirages
+variés, l'un tombe souvent plus près de la vérité que la réponse unique du GAN.
 
 # 5. Démo
 
@@ -197,8 +225,9 @@ elle répond en quelques millisecondes pour le GAN et en ≈ 4 s pour les 4 prop
 
 Les trois méthodes illustrent un **compromis entre fidélité et diversité** : Telea est simple, flou et unique ; le **GAN v2** est
 le plus fidèle sur toutes les mesures et le plus rapide, mais ne propose en pratique qu'une seule réponse ; le **VQ-VAE + PixelCNN**
-répond le mieux à l'objectif « plusieurs complétions », avec des propositions vraiment différentes, au prix d'une fidélité plus
-faible et d'un calcul 200 fois plus lent. Aucune ne prolonge le motif étoilé.
+répond le mieux à l'objectif « plusieurs complétions » : ses propositions sont vraiment différentes et, pour l'œil (LPIPS), presque
+aussi fidèles que celles du GAN — et même meilleures en « meilleure des 4 » pour les grands trous — au prix d'un PSNR plus faible
+et d'un calcul 200 fois plus lent. Le choix de la mesure compte : le PSNR favorise le flou, le LPIPS les textures. Aucune ne prolonge le motif étoilé.
 
 Pistes : (1) **régulariser** le PixelCNN (plus petit, *dropout*) ou l'entraîner sur plus de données ; (2) forcer la diversité du GAN
 (perte de diversité, *mode seeking*) ; (3) exploiter la **régularité du zellige** — copier un morceau semblable ailleurs dans l'image,
