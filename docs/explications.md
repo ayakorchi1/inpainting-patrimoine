@@ -959,3 +959,8 @@ un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live
 3. **« Qu'est-ce que vous feriez avec plus de temps ? »**
    Régulariser le PixelCNN (il sur-apprend), forcer la diversité du GAN, exploiter la répétition du motif du zellige
    (copier une partie intacte du motif), et passer à une résolution plus grande.
+
+### Choisir ses images pour la démo
+Les 143 images de test sont sur le PC dans `data/processed/exemples_test/` (`000.png` à `142.png`), avec une planche numérotée
+`planche_143_images_test.png`. Ce dossier n'est **pas** dans Git (images du dataset non redistribuées). Le numéro sur la planche
+est le même que celui du curseur « Exemple » de la démo ; on peut aussi charger directement le fichier PNG.
