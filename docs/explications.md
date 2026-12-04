@@ -931,3 +931,31 @@ un autre ordinateur ; il faut ouvrir le **lien public** `https://….gradio.live
 3. **« Quels biais a votre modèle ? »**
    Il a vu 697 photos surtout de style catalogue, propres et bien éclairées. Il connaît mal les styles régionaux rares et les vrais
    zelliges abîmés ; nos dégâts sont simulés par des formes géométriques. Il risque donc d'« uniformiser » les styles.
+
+## 9) Soutenance (10 min) : diaporama et plan de démo
+
+- **Diaporama** (14 diapositives, notes orales en français avec durées) : https://claude.ai/artifact/TY9m8fPbfJoFtxT6DHuVfn
+  Plan : couverture → objectif → données → 3 méthodes → mesures → Telea vs GAN → PixelCNN → tableau final →
+  PSNR contre LPIPS → compromis (meilleure des 4) → taille du trou → démo → limites et éthique → conclusion.
+  À compléter : **[Prénom Nom] · [date]** sur la couverture.
+- **Message principal** : aucune méthode n'est à la fois fidèle et variée. Le GAN v2 donne *une* bonne complétion ;
+  le VQ-VAE + PixelCNN donne *plusieurs* hypothèses, presque aussi fidèles pour l'œil (LPIPS), et sa meilleure des 4 bat le GAN à 40 %.
+
+### Checklist du jour J
+1. La veille : relire les notes de chaque diapositive et chronométrer (≈ 10 min, démo comprise).
+2. ≈ 30 min avant : sur Kaggle, **arrêter toute autre session**, ouvrir le notebook de la démo (05), vérifier GPU + Internet + les 3 entrées,
+   exécuter les cellules une par une et ouvrir le lien **gradio.live** (pas le 127.0.0.1).
+3. Préparer un exemple (ex. image 5, trou carré 20 %) : GAN puis VQ-VAE + PixelCNN sur le même trou.
+4. Plan B si le lien ne marche pas : les captures de la diapositive « Démo » suffisent.
+5. Après la soutenance : arrêter la session Kaggle (sinon elle consomme le quota GPU).
+
+### Questions probables du jury (soutenance)
+1. **« Si vous deviez choisir une seule méthode ? »**
+   Ça dépend du besoin : pour une seule image fidèle et rapide, le GAN v2 ; pour proposer plusieurs hypothèses à un expert
+   (l'objectif du sujet), le VQ-VAE + PixelCNN.
+2. **« Pourquoi le PSNR et le LPIPS ne disent pas la même chose ? »**
+   Le PSNR compare pixel par pixel : une image floue « moyenne » est récompensée. Le LPIPS compare comme un œil (réseau de neurones) :
+   il punit le flou. Telea a un meilleur PSNR que le PixelCNN mais un bien moins bon LPIPS.
+3. **« Qu'est-ce que vous feriez avec plus de temps ? »**
+   Régulariser le PixelCNN (il sur-apprend), forcer la diversité du GAN, exploiter la répétition du motif du zellige
+   (copier une partie intacte du motif), et passer à une résolution plus grande.
