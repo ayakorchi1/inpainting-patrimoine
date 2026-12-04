@@ -737,6 +737,58 @@ Détail par configuration (PSNR / SSIM / diversité) :
 
 ## 6) Comparaison finale (PSNR, SSIM, LPIPS, diversité, temps, mémoire GPU) — *à compléter*
 
-## 7) Démo Gradio — *à compléter*
+## 7) Démo Gradio
+
+> Statut : application écrite et testée en local (sur de faux modèles). **À lancer sur Kaggle** avec les vrais modèles
+> (`notebooks/05_demo_gradio.ipynb`).
+
+### Ce qu'on a fait
+- `demo/app.py` : l'application **« Atelier de restauration de zellige »**, faite avec **Gradio** (une bibliothèque Python
+  qui crée une page web avec des boutons et des images, sans écrire de HTML).
+- `notebooks/05_demo_gradio.ipynb` : clone le dépôt, installe Gradio, retrouve les modèles dans les entrées Kaggle, fait une
+  vérification rapide (4 propositions par méthode sur une image de test), puis ouvre l'application avec un **lien public** temporaire.
+- `demo/README.md` : comment la lancer sur Kaggle ou en local.
+
+### Comment on s'en sert (3 étapes)
+1. **Photo et zone abîmée** : on charge une photo (ou une image de test en exemple), puis on **peint en blanc** la zone abîmée.
+   On peut aussi choisir un **trou automatique** (central, carré, fissures) de 5 à 45 % : c'est le même générateur que nos masques de test.
+2. **Méthode** : Telea, GAN v2 ou VQ-VAE + PixelCNN, plus la **graine** et la **température** (PixelCNN seulement).
+3. **Quatre propositions** : affichées côte à côte, avec le temps de calcul, la taille du trou et la diversité entre les 4.
+   En bas, l'avertissement : *« Ces images sont des propositions plausibles, pas une reconstitution historique. »*
+
+### Choix et pourquoi
+- **Tout en 128 × 128** : les modèles n'ont vu que cette taille. Une photo quelconque est recadrée au carré central puis réduite.
+  Le dessin au pinceau subit exactement le même recadrage, pour que la zone peinte tombe au bon endroit.
+- **Le modèle reçoit l'image abîmée + le masque**, comme à l'entraînement. Les pixels connus ne sont jamais modifiés
+  (vérifié : identiques à l'original pour les 3 méthodes).
+- **Telea donne 4 fois la même image** : c'est une méthode sans hasard. On l'affiche quand même, pour montrer la différence avec
+  les méthodes génératives (diversité 0).
+- **Graine** : même graine = mêmes propositions (vérifié). Utile pour refaire exactement une démonstration devant le jury.
+- **Robuste** : si un fichier de modèle manque, la méthode disparaît de la liste, mais l'application démarre quand même.
+  Si on clique sans avoir peint de zone, un message explique quoi faire.
+- **Pas de code dupliqué** : l'application réutilise `src/` (`completer` du GAN et du VQ-VAE, `creer_masque`, `diversite_trou`).
+- PixelCNN : mode `rapide=True` et température 0,7 par défaut (valeur à confirmer avec les résultats du 04b).
+
+### Notions clés
+- **Interface** : la partie visible d'un programme (boutons, images). Gradio la fabrique à partir de fonctions Python.
+- **Lien public (share)** : Gradio crée une adresse `https://….gradio.live` qui permet d'ouvrir l'application tournant sur Kaggle
+  depuis n'importe quel navigateur, pendant 72 h au maximum.
+- **Masque dessiné** : la trace du pinceau est convertie en masque 0/1 (1 = pixel effacé), la même convention que partout dans le projet.
+
+### Test réalisé
+Sur CPU, avec de faux modèles (non entraînés) et de fausses images : chargement d'un exemple, dessin au pinceau dans le navigateur,
+calcul des 4 propositions avec chaque méthode, message d'erreur si aucune zone n'est peinte. Tout fonctionne.
+Les vraies images (avec les modèles entraînés) seront produites sur Kaggle.
+
+### Questions probables du jury (démo)
+1. **« Que se passe-t-il si on donne une grande photo prise avec un téléphone ? »**
+   Elle est recadrée au carré central puis réduite en 128 × 128, la taille d'entraînement. Le résultat est donc en basse résolution :
+   c'est une limite connue, liée à notre budget de calcul (12 Go de GPU, quelques heures d'entraînement).
+2. **« Pourquoi les 4 propositions du GAN se ressemblent-elles autant ? »**
+   Parce que le GAN a appris à beaucoup écouter la perte L1 (« être proche de l'original ») et peu le bruit d'entrée.
+   C'est ce que mesure la diversité (7/255). Le PixelCNN, lui, donne 4 propositions vraiment différentes : la démo permet de le voir directement.
+3. **« Comment empêcher qu'on prenne ces images pour une vraie restauration ? »**
+   L'avertissement est affiché en permanence sous les résultats, on montre toujours l'image abîmée à côté, et on propose
+   plusieurs versions : cela rappelle qu'il n'y a pas une seule « bonne » réponse.
 
 ## 8) Éthique et limites — *à compléter*

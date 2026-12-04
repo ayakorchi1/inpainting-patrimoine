@@ -69,5 +69,12 @@ Environnement local : Windows + PowerShell.
   - Le notebook enregistre aussi `propositions_vqvae_v1.npz` (toutes les propositions test) pour calculer LPIPS plus tard sans refaire le tirage.
   - Tests CPU : environnement temporaire avec torch CPU ; la complétion est très lente sur CPU (réduire canaux/couches et la taille des trous pour tester).
 
+- **Démo Gradio écrite, testée en local sur faux modèles, pas encore lancée sur Kaggle.**
+  - `demo/app.py` : `preparer_image` (carré central → 128×128), `masque_depuis_calques` (pinceau Gradio → masque, même recadrage), `Modeles(dossiers)` (cherche `gan_v2_meilleur.pt`, `vqvae_v1_vqvae.pt`, `vqvae_v1_pixelcnn.pt` ; méthode absente = retirée de la liste), `proposer(modeles, img, m, methode, graine, temperature)` → 4 images + ms (Telea ×4 identiques ; GAN graines `graine*4+k` ; VQ `rapide=True`), `zone_preset` (trous du protocole via `creer_masque`), `creer_interface(modeles, exemples)`. Lancement : `python demo/app.py --modeles DOSSIER --exemples zellige_128.npz [--partager]`.
+  - `notebooks/05_demo_gradio.ipynb` : entrées `01_exploration_donnees` + `notebook7bde482be4` (GAN v2) + `notebookb233e539a8` (VQ) ; GPU + Internet ; cellules une par une ; `launch(share=True, debug=True)`.
+  - Testé avec Gradio 6.33 (fastapi 0.165 plantait avec opentelemetry-api 1.46 → épinglé `<1.46` dans l'environnement de test).
+  - Maquette HTML (artifact) : https://claude.ai/artifact/CBVZSBepQD9kwwnzHzaecF (propositions simulées).
+- Idées discutées avec l'étudiante (non commencées) : mesure « meilleure des 4 » (best-of-4 PSNR/SSIM, sans nouveau tirage) et méthode bonus « copie de motif » (exemplar / périodicité) pour avoir une proposition très proche de l'original.
+
 ## À faire
-- (Option) VQ-VAE v2 : température plus basse ; LPIPS (Telea, GAN v2, VQ-VAE) ; démo Gradio ; docs/ (fiche modèle, éthique) ; rapport.
+- Lancer la démo sur Kaggle (notebook 05) ; résultats 04b (température) ; LPIPS (Telea, GAN v2, VQ-VAE) ; docs/ (fiche modèle, éthique) ; rapport.
