@@ -307,19 +307,28 @@ def charger_modeles(dossier, experience, device="cpu"):
 # ============================================================================ Complétion
 
 @torch.no_grad()
-def echantillonner(pcnn, codes_connus, ml, generateur, temperature=1.0, amp=False):
-    """Tire les codes du trou un par un, dans l'ordre de lecture. Les codes hors du trou ne changent pas."""
+def echantillonner(pcnn, codes_connus, ml, generateur, temperature=1.0, amp=False, rapide=False):
+    """Tire les codes du trou un par un, dans l'ordre de lecture. Les codes hors du trou ne changent pas.
+
+    rapide=False (v1, résultats d'origine) : à chaque case, le réseau calcule TOUTES les images du lot.
+    rapide=True  (04b) : seulement les images dont le trou contient cette case. Mêmes probabilités,
+                 donc mêmes résultats en moyenne, mais les tirages au sort ne sont pas les mêmes numéro par numéro.
+    """
     codes = codes_connus.masked_fill(ml, 0)
     with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
         c = pcnn.contexte(codes_connus.masked_fill(ml, pcnn.K), ml)
     for i, j in ml.any(0).nonzero().tolist():                     # cases du trou, ligne par ligne
         concernees = ml[:, i, j]
+        idx = concernees.nonzero().squeeze(1) if rapide else slice(None)
         # Le réseau est causal : la case (i, j) ne dépend que des lignes 0..i -> on ne calcule que celles-là.
         with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-            logits = pcnn.logits(codes[:, :i + 1], c[:, :, :i + 1])[:, :, i, j]
+            logits = pcnn.logits(codes[idx, :i + 1], c[idx, :, :i + 1])[:, :, i, j]
         probas = torch.softmax(logits.float() / temperature, dim=1)
         tirage = torch.multinomial(probas, 1, generator=generateur).squeeze(1)
-        codes[concernees, i, j] = tirage[concernees]
+        if rapide:
+            codes[idx, i, j] = tirage
+        else:
+            codes[concernees, i, j] = tirage[concernees]
     return codes
 
 
@@ -334,11 +343,11 @@ def preremplir(X, masques, methode="telea"):
 
 @torch.no_grad()
 def completer(vq, pcnn, X, masques, graine=0, n_propositions=1, batch=64, device="cpu",
-              temperature=1.0, marge=1, preremplissage="telea"):
+              temperature=1.0, marge=1, preremplissage="telea", rapide=False):
     """Complète des images uint8 (N, H, W, 3) avec des masques (N, H, W), 1 = trou.
 
     Renvoie un tableau uint8 (n_propositions, N, H, W, 3) : n_propositions complétions différentes par image.
-    Même `graine` -> mêmes propositions.
+    Même `graine` -> mêmes propositions. `rapide` : voir `echantillonner` (False = comportement v1).
     """
     vq.eval()
     pcnn.eval()
@@ -355,7 +364,7 @@ def completer(vq, pcnn, X, masques, graine=0, n_propositions=1, batch=64, device
         codes = vq.encoder(pre).repeat(n_propositions, 1, 1)       # chaque image répétée n_propositions fois
         ml = masque_latent(mt, marge).repeat(n_propositions, 1, 1)
         gen = torch.Generator(device=device).manual_seed(graine + i)
-        codes = echantillonner(pcnn, codes, ml, gen, temperature, amp)
+        codes = echantillonner(pcnn, codes, ml, gen, temperature, amp, rapide)
 
         dec = vq.decoder(codes).clamp(-1, 1)
         img_r, mt_r = img.repeat(n_propositions, 1, 1, 1), mt.repeat(n_propositions, 1, 1, 1)

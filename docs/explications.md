@@ -706,6 +706,21 @@ Détail par configuration (PSNR / SSIM / diversité) :
 - **Limiter le sur-apprentissage** : un PixelCNN plus petit, du dropout, ou plus de données.
 - **Accélérer** : regrouper les images dont le trou est au même endroit, ou traiter chaque image séparément pour ne parcourir que ses propres cases.
 
+### Expérience 04b : effet de la température
+
+> Statut : notebook prêt (`notebooks/04b_vqvae_temperature.ipynb`), **à lancer sur Kaggle**. Pas encore de résultats.
+
+- **Ce qu'on fait :** on recharge les modèles déjà entraînés (aucun réentraînement) et on refait l'évaluation complète
+  avec trois températures : **1,0**, **0,7** et **0,5**.
+- **Ce qu'on attend :** quand la température baisse, la diversité devrait diminuer et la cohérence augmenter. On cherche
+  la température qui donne le meilleur compromis entre les deux. Le notebook trace ce compromis sur un graphique
+  (fidélité en fonction de la diversité), avec Telea et le GAN v2 comme points de repère.
+- **Calcul plus rapide (`rapide=True`) :** à chaque case, le réseau ne calcule plus que les images dont le trou contient
+  cette case, au lieu des 572 images du lot. Les probabilités sont exactement les mêmes : avec une seule image, les deux
+  modes donnent le même résultat (vérifié). Sur un lot, les tirages au sort ne tombent pas dans le même ordre, donc les
+  propositions changent un peu, mais les moyennes sont équivalentes. C'est pourquoi la température 1,0 est **refaite** dans
+  ce mode : la comparaison entre températures se fait avec la même façon de tirer. Le mode d'origine reste disponible et inchangé.
+
 ### Questions probables du jury (résultats VQ-VAE + PixelCNN)
 1. **« Votre troisième méthode est moins bonne que Telea en PSNR. Pourquoi la garder ? »**
    Parce qu'elle répond à l'autre moitié de l'objectif : proposer **plusieurs** complétions. Sa diversité est 10 fois celle du GAN.
