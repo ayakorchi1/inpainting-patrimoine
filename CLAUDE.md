@@ -55,7 +55,13 @@ Environnement local : Windows + PowerShell.
 - `notebooks/03b_gan_v2.ipynb` : **GAN v2 entraîné** (Kaggle, T4, 300 epochs, 40 min, pic GPU 2,21 Go, meilleur modèle epoch 290 sur SSIM val 0,849). Config `configs/gan_v2.yaml` : dilatations [1, 2, 4, 8], `experience: gan_v2`. G = 10,07 M paramètres. Moyennes test : PSNR 12,73 dB (v1 12,37, Telea 11,90), SSIM 0,818 (v1 0,793), meilleure que v1 sur 9/9 configs ; gain SSIM ×4 plus grand à 40 % qu'à 10 %. Diversité 7,2 (v1 8,1), en baisse pour les grands trous (5-6 à 40 %). 2,4 ms/image. Visuel : vraies tesselles arrondies + joints (plus de grain), mais motif générique (pas la suite du motif étoilé), raccord visible à 40 %, 4 propositions quasi identiques. SSIM val plafonne après l'epoch 250 → **v2 = version finale du GAN**. Fichiers : `results/*_v2.*`, `comparaison_telea_gan_v1_v2.csv`, `gan_comparaison_v1_v2.png`. Le modèle `gan_v2_meilleur.pt` reste dans la sortie du notebook Kaggle (à ajouter en entrée pour la démo).
 - Kaggle : les données (`zellige_128.npz`, `masques_test_128.npz`) s'ajoutent via **Add Input → Your Work → Notebook → `01_exploration_donnees`**.
 
-- **VQ-VAE + PixelCNN prêt, pas encore lancé sur Kaggle** (`notebooks/04_vqvae_pixelcnn.ipynb`, `configs/vqvae_pixelcnn.yaml`, `experience: vqvae_v1`).
+- **VQ-VAE + PixelCNN v1 entraîné** (Kaggle notebook `notebookb233e539a8`, version 2, T4, 2 h 20 au total ; `notebooks/04_vqvae_pixelcnn.ipynb`, `configs/vqvae_pixelcnn.yaml`, `experience: vqvae_v1`).
+  - VQ-VAE : 7,6 min, reconstruction val PSNR 20,8 dB / SSIM 0,842, 512/512 codes utilisés, 0,37 Go.
+  - PixelCNN : 58 min, **sur-apprentissage** : perte val minimale à l'epoch 25 (4,66 ≈ 100 codes plausibles/case), puis remonte à 5,50 (train 3,03). 2,63 Go.
+  - Test (moyennes 9 configs) : PSNR 9,18 dB (Telea 11,90, GAN v2 12,73), SSIM 0,748, **diversité 69,9/255** (GAN v2 7,2), en hausse avec la taille du trou ; ≈ 850 ms/proposition (160-560 ms central, ≈ 1 100 ms carré/irrégulier car union des cases sur le batch) ; pic 3,08 Go.
+  - Visuel : 4 propositions vraiment différentes, meilleurs raccords sur trous irréguliers, mais aspect « granito » (éclats colorés, aucune géométrie), couleurs parfois hors contexte.
+  - Piste v2 sans réentraînement : baisser la température (0,7 / 0,5) en rechargeant les modèles de la sortie Kaggle du notebook 04.
+  - Fichiers : `results/*vqvae*_v1.*`, `pixelcnn_courbes_v1.png`, `comparaison_telea_gan_v2_vqvae_v1.csv`. Modèles et `propositions_vqvae_v1.npz` restent sur Kaggle.
   - `src/models/vqvae.py` : `VQVAE` (128×128 → grille 32×32, K = 512 codes, D = 64, dictionnaire EMA + relance des codes morts, 0,83 M param.), `encoder`, `decoder`, `creer_vqvae(cfg["vqvae"])`.
   - `src/models/pixelcnn.py` : `PixelCNNConditionnel` (gated, 2 piles, sans angle mort, 12 couches, 128 canaux) + branche `contexte` non causale (codes connus, code K = « inconnu », blocs dilatés) ; `logits(codes, c)` causal → on peut ne calculer que les lignes 0..i. Causalité vérifiée par gradients.
   - `src/train_vqvae.py` : `entrainer_vqvae` (MSE + 0,25 × engagement, sélection PSNR reconstruction val), `entrainer_pixelcnn` (codes de 697 × 8 symétries, banque de 20 000 masques aléatoires, `masque_latent` = max-pool 4 + marge 1 case, entropie croisée dans le trou, AMP, sélection perte val), `charger_modeles(dossier, exp)`, `completer(vq, pcnn, X, masques, graine, n_propositions)` → (n_prop, N, H, W, 3) (pré-remplissage Telea, tirage case par case, composition pixels connus).
@@ -63,4 +69,4 @@ Environnement local : Windows + PowerShell.
   - Tests CPU : environnement temporaire avec torch CPU ; la complétion est très lente sur CPU (réduire canaux/couches et la taille des trous pour tester).
 
 ## À faire
-- Lancer le VQ-VAE + PixelCNN sur Kaggle, puis reporter les résultats dans `results/*vqvae*_v1.*` et `docs/explications.md` ; LPIPS (Telea, GAN v2, VQ-VAE) ; démo Gradio ; docs/ (fiche modèle, éthique) ; rapport.
+- (Option) VQ-VAE v2 : température plus basse ; LPIPS (Telea, GAN v2, VQ-VAE) ; démo Gradio ; docs/ (fiche modèle, éthique) ; rapport.
