@@ -542,8 +542,8 @@ C'est l'inverse de ce qu'on voudrait : plus le trou est grand, plus il y a de co
 
 ## 5) VQ-VAE + PixelCNN
 
-> Statut : code prêt et testé sur CPU avec de fausses données (2 itérations). **Entraînement sur Kaggle à lancer**
-> (`notebooks/04_vqvae_pixelcnn.ipynb`, config `configs/vqvae_pixelcnn.yaml`). Pas encore de résultats.
+> Statut : **entraîné sur Kaggle** le 3 décembre 2026 (`notebooks/04_vqvae_pixelcnn.ipynb`, config `configs/vqvae_pixelcnn.yaml`,
+> GPU T4, 2 h 20 au total). Résultats plus bas, dans « Résultats (VQ-VAE + PixelCNN v1) ».
 
 ### Pourquoi une troisième méthode
 Le GAN v2 dessine des formes plausibles, mais ses 4 propositions sont **presque identiques** (diversité 7,2 sur 255,
@@ -625,6 +625,100 @@ selon ces probabilités. Recommencer avec un autre tirage donne une autre mosaï
 3. **« Quelles sont les limites de cette méthode ? »**
    Elle est lente, car les cases sont posées une par une. La qualité est plafonnée par la reconstruction du VQ-VAE : il ne peut pas
    redessiner plus fin que ses codes. Et l'ordre de lecture est arbitraire : la partie « contexte » compense en voyant tout le pourtour du trou.
+
+### Résultats (VQ-VAE + PixelCNN v1)
+Fichiers : `results/resultats_vqvae_v1.csv`, `resultats_vqvae_diversite_v1.csv`, `historique_vqvae_v1_vqvae.csv`,
+`historique_vqvae_v1_pixelcnn.csv`, `memoire_gpu_vqvae_v1.json`, `comparaison_telea_gan_v2_vqvae_v1.csv`,
+`vqvae_courbes_v1.png`, `vqvae_reconstructions_v1.png`, `pixelcnn_courbes_v1.png`, `vqvae_exemples_v1.png`, `vqvae_propositions_v1.png`.
+Même protocole que les autres méthodes : 143 images de test × 9 masques fixes, 4 propositions par image.
+PSNR et SSIM sont calculés sur la proposition 1.
+
+**Étape 1 : le VQ-VAE fonctionne bien**
+- Reconstruction sans trou, sur la validation : **PSNR 20,8 dB, SSIM 0,842** (meilleur modèle à l'epoch 290).
+- Les **512 codes sont tous utilisés** dès l'epoch 40 : pas de codes morts.
+- À l'œil (`vqvae_reconstructions_v1.png`), la géométrie est bien gardée (étoiles, rosaces, joints), avec un léger grain.
+- Coût : 7,6 min, 0,37 Go de GPU.
+
+**Étape 2 : le PixelCNN sur-apprend très vite**
+
+| Epoch | Perte entraînement | Perte validation |
+|---|---|---|
+| 5 | 4,98 | 5,11 |
+| **25 (meilleur)** | **4,02** | **4,66** |
+| 50 | 3,55 | 4,82 |
+| 100 | 3,03 | 5,50 |
+
+→ Après l'epoch 25, la perte d'entraînement continue de baisser, mais celle de validation **remonte**. C'est le signe du
+**sur-apprentissage** : le réseau (7 M de paramètres) apprend par cœur les grilles de codes des 697 images. Les 8 symétries
+ne suffisent pas, car ce sont toujours les mêmes motifs. Le modèle gardé est celui de l'epoch 25.
+
+→ Même ce meilleur modèle reste **très incertain**. Une perte de 4,66 correspond à environ e^4,66 ≈ **100 codes jugés plausibles
+par case**, sur 512. Le tirage au sort choisit donc presque au hasard parmi une centaine de tesselles à chaque case.
+
+**Comparaison sur le test (moyennes des 9 configurations)**
+
+| Méthode | PSNR (dB) | SSIM | Diversité (/255) | Temps / proposition | Pic mémoire GPU |
+|---|---|---|---|---|---|
+| Telea | 11,90 | 0,784 | 0 | ≈ 11 ms (CPU) | — |
+| GAN v2 | **12,73** | **0,818** | 7,2 | **2,4 ms** | 2,21 Go |
+| VQ-VAE + PixelCNN v1 | 9,18 | 0,748 | **69,9** | ≈ 850 ms | 3,08 Go |
+
+Détail par configuration (PSNR / SSIM / diversité) :
+
+| Masque | 10 % | 20 % | 40 % |
+|---|---|---|---|
+| central | 9,29 / 0,893 / 68,0 | 9,18 / 0,783 / 69,7 | 9,01 / 0,561 / 71,1 |
+| carré | 9,28 / 0,894 / 68,7 | 9,26 / 0,786 / 69,8 | 8,98 / 0,566 / 71,3 |
+| irrégulier | 9,33 / 0,887 / 69,3 | 9,21 / 0,786 / 70,0 | 9,04 / 0,577 / 71,5 |
+
+- **Diversité énorme : 70 sur 255, presque 10 fois celle du GAN.** Et elle augmente un peu avec la taille du trou (68 → 71),
+  ce qui est la bonne tendance, à l'inverse du GAN.
+- **Mais la qualité est la plus basse des trois méthodes** : 2,7 dB de PSNR en dessous de Telea, et un SSIM inférieur sur les 9 configurations.
+- **Temps** : de 160 à 560 ms par proposition pour le trou central, environ 1 100 ms pour les autres formes, soit **350 fois plus lent
+  que le GAN**. Pour les trous carrés et irréguliers, le trou n'est pas au même endroit d'une image à l'autre : en traitant 572 images
+  ensemble, le programme parcourt presque toutes les cases de la grille. Ce temps est donc un peu surestimé par la façon de calculer,
+  mais il reste beaucoup plus lent que le GAN par nature.
+- **Mémoire** : 3,08 Go au maximum pendant la complétion, 2,63 Go pendant l'entraînement. La limite de 12 Go est respectée.
+
+### Analyse visuelle (`vqvae_exemples_v1.png`, `vqvae_propositions_v1.png`)
+- ✅ **4 propositions vraiment différentes** : les couleurs, la place des pièces et leur taille changent d'une proposition à l'autre.
+  C'est l'objectif que le GAN n'atteignait pas.
+- ✅ **Les bords des trous irréguliers se raccordent mieux** que pour le GAN : les codes connus tout autour guident les cases voisines.
+- ❌ **Le contenu ressemble à un « granito »** (terrazzo) : des éclats colorés sur un fond clair, sans étoiles, sans lignes continues,
+  sans géométrie. Chaque case est plausible localement, mais l'ensemble ne forme pas un motif.
+- ❌ **Les couleurs ne suivent pas toujours l'image** : on voit du rouge et de l'orange alors que le zellige autour est brun, bleu-gris et vert.
+
+### Interprétation
+- **La méthode remplit bien son rôle de générateur de diversité**, mais c'est une diversité **au hasard**, pas une diversité **cohérente**.
+  Les propositions diffèrent entre elles autant qu'elles diffèrent de l'original : ce sont des tirages presque indépendants.
+- **La cause principale est le PixelCNN, pas le VQ-VAE.** Le VQ-VAE redessine fidèlement des images entières (20,8 dB). Le problème vient
+  du « carreleur » : avec 697 images, il n'a pas assez d'exemples pour apprendre les règles de la géométrie du zellige. Il sur-apprend
+  dès l'epoch 25 et reste ensuite très hésitant.
+- **On retrouve le compromis central du projet** : le GAN est **fidèle mais toujours pareil**, le PixelCNN est **varié mais incohérent**.
+  Aucune des deux méthodes n'obtient les deux à la fois.
+- **Le PSNR pénalise fortement le tirage** : une tesselle tirée au sort, même plausible, n'est presque jamais celle de l'original.
+  LPIPS dira si, à l'œil, ces propositions sont plus ou moins crédibles que le flou de Telea.
+
+### Pistes d'amélioration (v2)
+- **Baisser la température** (par exemple 0,7 ou 0,5) : le tirage choisirait plus souvent les codes les plus probables. On s'attend à
+  moins de diversité mais à plus de cohérence. **Aucun réentraînement n'est nécessaire** : il suffit de relancer l'évaluation avec les
+  modèles déjà entraînés, qui sont dans la sortie du notebook 04 sur Kaggle.
+- **Limiter le sur-apprentissage** : un PixelCNN plus petit, du dropout, ou plus de données.
+- **Accélérer** : regrouper les images dont le trou est au même endroit, ou traiter chaque image séparément pour ne parcourir que ses propres cases.
+
+### Questions probables du jury (résultats VQ-VAE + PixelCNN)
+1. **« Votre troisième méthode est moins bonne que Telea en PSNR. Pourquoi la garder ? »**
+   Parce qu'elle répond à l'autre moitié de l'objectif : proposer **plusieurs** complétions. Sa diversité est 10 fois celle du GAN.
+   Le PSNR compare à une seule bonne réponse : il pénalise chaque tirage qui diffère de l'original, même plausible. Le résultat montre
+   honnêtement le compromis entre fidélité et diversité, et c'est une conclusion en soi.
+2. **« Comment savez-vous que le PixelCNN sur-apprend ? »**
+   Grâce à la courbe de validation : la perte de validation est la plus basse à l'epoch 25 (4,66), puis remonte jusqu'à 5,50,
+   alors que la perte d'entraînement continue de baisser (de 4,02 à 3,03). Le réseau devient meilleur sur les images qu'il connaît
+   et moins bon sur les nouvelles. J'ai gardé le modèle de l'epoch 25 grâce à la sélection sur la validation.
+3. **« Pourquoi les propositions ressemblent-elles à du granito et pas à un zellige ? »**
+   Le PixelCNN décide case par case (4×4 pixels). Avec si peu d'exemples, il apprend quelles tesselles vont bien côte à côte,
+   mais pas la géométrie d'ensemble, qui s'étend sur des dizaines de cases. De plus, il hésite entre une centaine de codes par case :
+   le tirage au sort produit alors des éclats de couleurs variés. Baisser la température est la première piste, et elle ne demande aucun réentraînement.
 
 ## 6) Comparaison finale (PSNR, SSIM, LPIPS, diversité, temps, mémoire GPU) — *à compléter*
 

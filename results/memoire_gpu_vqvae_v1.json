@@ -1,0 +1,30 @@
+{
+  "vqvae": {
+    "pic_memoire_gpu_Go": 0.367,
+    "limite_Go": 12,
+    "respecte_limite": true,
+    "device": "cuda",
+    "minutes": 7.58,
+    "parametres_M": 0.83,
+    "meilleur_epoch": 290,
+    "meilleur_psnr_val": 20.828454971313477,
+    "meilleur_ssim_val": 0.8418990466003354
+  },
+  "pixelcnn": {
+    "pic_memoire_gpu_Go": 2.632,
+    "limite_Go": 12,
+    "respecte_limite": true,
+    "device": "cuda",
+    "minutes": 58.16,
+    "parametres_M": 7.0,
+    "amp": true,
+    "meilleur_epoch": 25,
+    "meilleure_perte_val": 4.660224278767903
+  },
+  "completion": {
+    "pic_memoire_gpu_Go": 3.076,
+    "limite_Go": 12,
+    "respecte_limite": true,
+    "images_en_parallele": 572
+  }
+}
