@@ -1024,3 +1024,8 @@ pour héberger une application Gradio ; seuls les sites statiques restent gratui
 avec GPU) pour la soutenance. Le dossier `build/space/` reste prêt si un lien permanent devient nécessaire.
 Réponse possible au jury : « Le lien permanent existe techniquement (application testée sans GPU), mais l'hébergement Gradio
 est devenu payant ; la démo en direct se fait sur Kaggle. »
+
+## 13) Guide pour comprendre et expliquer le projet
+`docs/guide_projet.pdf` (source `docs/guide_projet.tex`, compilé avec Tectonic) : tout le projet en français simple, étape par
+étape (données, trous, mesures, Telea, GAN, VQ-VAE + PixelCNN, résultats, démo, limites et éthique), avec des images pour
+comprendre, les chiffres à connaître, un plan de présentation à trois, 13 questions du jury avec réponses et un petit dictionnaire.
