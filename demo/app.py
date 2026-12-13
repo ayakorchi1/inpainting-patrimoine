@@ -208,9 +208,15 @@ def creer_interface(modeles, exemples=None):
                 zone = gr.Radio(list(TYPES_ZONE), value="Dessinée au pinceau", label="Zone abîmée")
                 pourcent = gr.Slider(5, 45, value=20, step=5, label="Taille du trou (si trou automatique), en %")
             with gr.Column(scale=4):
-                methode = gr.Radio(methodes, value=methodes[-1], label="2. Méthode")
+                # Sans GPU, on propose d'abord le GAN (instantané) plutôt que le PixelCNN (plusieurs minutes)
+                defaut = "GAN v2" if modeles.device == "cpu" and "GAN v2" in methodes else methodes[-1]
+                methode = gr.Radio(methodes, value=defaut, label="2. Méthode")
                 if absentes:
                     gr.Markdown(f"*Indisponible (modèle non trouvé) : {', '.join(absentes)}.*")
+                if modeles.device == "cpu" and "VQ-VAE + PixelCNN" in methodes:
+                    gr.Markdown("*Cette version tourne sans GPU : le VQ-VAE + PixelCNN est lent, car il tire les "
+                                "tesselles une par une. Comptez 1 à 2 minutes pour un trou de 20 %, et environ "
+                                "2 fois plus pour 40 %. Telea et le GAN répondent en moins d'une seconde.*")
                 graine = gr.Number(value=0, precision=0, label="Graine (même graine = mêmes propositions)")
                 temperature = gr.Slider(0.3, 1.2, value=0.7, step=0.1,
                                         label="Température (VQ-VAE + PixelCNN seulement : bas = plus sage)")
