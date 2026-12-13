@@ -1018,3 +1018,9 @@ de `build/space/` dans *Files → Add file → Upload files*. Détails dans `dem
    décide case par case : pour un trou de 20 %, environ 290 cases, donc environ 290 passages du réseau.
 3. **« Avez-vous mis les images du dataset en ligne ? »** Non : seulement le code et les modèles entraînés. L'utilisateur charge
    sa propre photo de zellige.
+
+**Mise à jour (13/12/2026).** Le compte Hugging Face est créé, mais Hugging Face demande désormais un abonnement payant (PRO)
+pour héberger une application Gradio ; seuls les sites statiques restent gratuits. On garde donc **la démo Kaggle** (gratuite,
+avec GPU) pour la soutenance. Le dossier `build/space/` reste prêt si un lien permanent devient nécessaire.
+Réponse possible au jury : « Le lien permanent existe techniquement (application testée sans GPU), mais l'hébergement Gradio
+est devenu payant ; la démo en direct se fait sur Kaggle. »
