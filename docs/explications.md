@@ -1,6 +1,6 @@
 # Carnet d'explications — préparation de la soutenance
 
-Projet « Restaurer le patrimoine par inpainting », réalisé seule.
+Projet « Restaurer le patrimoine par inpainting » — KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes.
 Ce carnet est mis à jour après chaque étape. Pour chaque étape, il présente :
 ce qui a été fait, pourquoi, les notions clés, les résultats et 3 questions probables du jury.
 
@@ -982,3 +982,9 @@ est le même que celui du curseur « Exemple » de la démo ; on peut aussi char
    ↓ : plus elle est basse, mieux c'est (LPIPS).
 3. **« Pourquoi certaines cases ont un tiret ? »** La mesure n'a pas été calculée (LPIPS pour T = 0,5) ou n'a pas de sens
    (mémoire GPU de Telea, qui tourne sur processeur).
+
+## 11) Finitions
+- Les 3 auteurs (**KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes**) apparaissent dans le README, le rapport LaTeX,
+  ce carnet et sur la couverture du diaporama.
+- `docs/presentation_projet_et_application.pdf` est ajouté au dépôt (document de présentation du projet et de l'application).
+- Reste à faire par l'équipe : se répartir les diapositives, répéter (≈ 10 min), relancer la démo sur Kaggle le jour J.

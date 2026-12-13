@@ -1,5 +1,7 @@
 # Restaurer le patrimoine par inpainting : le zellige marocain
 
+**Auteurs :** KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes — décembre 2026
+
 À partir d'une photo de zellige abîmée, proposer **plusieurs complétions plausibles** de la zone manquante,
 et comparer trois familles de méthodes : un algorithme classique (**OpenCV Telea**), un **GAN**, et un modèle
 **VQ-VAE + PixelCNN**. Tout tourne sur un GPU Kaggle (T4) avec moins de 12 Go de mémoire.
@@ -71,4 +73,4 @@ Dépendances : [requirements.txt](requirements.txt) (PyTorch, OpenCV, scikit-ima
 Dataset [Moroccan Zellige](https://www.kaggle.com/datasets/anassiguedmi/moroccan-zellige) (ODbL 1.0 / DbCL 1.0).
 Les images ne sont pas redistribuées ici. Détails et réserves : [docs/licences.md](docs/licences.md).
 
-Projet étudiant réalisé avec l'aide d'un assistant d'IA (Claude) pour le code et la rédaction.
+Projet étudiant de KORCHI Aya, BELBIAD Meryem Marjana et AZOUGAGH Younes, réalisé avec l'aide d'un assistant d'IA (Claude) pour le code et la rédaction.
