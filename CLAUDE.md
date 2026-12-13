@@ -1,6 +1,6 @@
 # Restaurer le patrimoine par inpainting
 
-Projet étudiant, réalisé **seule** par l'étudiante. Elle débute : expliquer chaque action en français, simplement.
+Projet étudiant au nom de **KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes** (rapport, README, diaporama). L'utilisatrice (Aya) débute : expliquer chaque action en français, simplement.
 Environnement local : Windows + PowerShell.
 
 ## Règle
@@ -82,5 +82,6 @@ Environnement local : Windows + PowerShell.
 - Kaggle : une session interactive (démo 05) ouverte bloque les calculs lancés par l'API (« Queued ») → arrêter la démo avant.
 
 ## À faire
-- **Diaporama de soutenance fait** (https://claude.ai/artifact/TY9m8fPbfJoFtxT6DHuVfn, 14 diapositives + notes ; checklist jour J dans `docs/explications.md` §9). Reste : remplir [Prénom Nom] · [date], répéter, relancer la démo (notebook 05) le jour J.
-- Non décidé par l'étudiante : application permanente (Hugging Face Spaces ou locale), méthode bonus « copie de motif », ajout de `docs/presentation_projet_et_application.pdf` au dépôt.
+- **Diaporama de soutenance fait** (https://claude.ai/artifact/TY9m8fPbfJoFtxT6DHuVfn, 14 diapositives + notes ; checklist jour J dans `docs/explications.md` §9). Couverture remplie (3 noms, décembre 2026). Reste : répéter, relancer la démo (notebook 05) le jour J.
+- `docs/presentation_projet_et_application.pdf` ajouté au dépôt (document de présentation écrit avant LPIPS, au nom d'Aya Korchi seule).
+- Optionnel, non commencé : application permanente (Hugging Face Spaces ou locale), méthode bonus « copie de motif », GAN plus varié.
