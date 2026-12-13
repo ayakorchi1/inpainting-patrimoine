@@ -1,0 +1,561 @@
+% Guide pour comprendre et expliquer le projet (français simple).
+% Compilation : tectonic -X compile docs/guide_projet.tex  (ou Overleaf). Figures lues dans ../results/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.2cm,top=2.3cm,bottom=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/}}
+
+\definecolor{vert}{HTML}{1F6B52}
+\definecolor{ocre}{HTML}{C98A1B}
+\definecolor{bleu}{HTML}{1D4E89}
+\definecolor{gris}{HTML}{555555}
+\titleformat{\section}{\Large\bfseries\color{vert}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .5ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .4ex}{0.5ex}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Guide : comprendre et expliquer le projet}
+\fancyhead[R]{\small\color{gris}Restaurer le patrimoine par inpainting}
+\fancyfoot[C]{\small\thepage}
+
+% Encadrés
+\newtcolorbox{retenir}{colback=vert!6,colframe=vert,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{À retenir}},fonttitle=\small\bfseries,coltitle=white}
+\newtcolorbox{image}[1][Une image pour comprendre]{colback=ocre!7,colframe=ocre,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,
+  top=4pt,bottom=4pt,title={\textbf{#1}},fonttitle=\small\bfseries,coltitle=white}
+\newtcolorbox{dire}{colback=bleu!6,colframe=bleu,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{Ce que tu peux dire au prof}},fonttitle=\small\bfseries,coltitle=white}
+
+\newcommand{\q}[1]{\par\medskip\textbf{\color{bleu}Q. #1}\par}
+\newcommand{\rep}[1]{\noindent #1\par}
+
+\begin{document}
+
+% ============================================================================ Page de titre
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large\scshape Guide de préparation\par}
+\vspace{0.4cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\huge\bfseries Comprendre et expliquer\\[4pt] tout le projet\par}
+\vspace{0.4cm}
+{\Large Restaurer le patrimoine par inpainting : le zellige marocain\par}
+\vspace{0.5cm}
+{\color{vert}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.8cm}
+{\large Chaque étape expliquée en français simple,\\ avec des images, les chiffres à connaître\\ et les questions probables du jury\par}
+\vspace{1.2cm}
+\includegraphics[width=0.75\linewidth]{gan_exemples_v2.png}\par
+\vfill
+{\large KORCHI Aya \quad·\quad BELBIAD Meryem Marjana \quad·\quad AZOUGAGH Younes\par}
+\vspace{0.3cm}
+{\large Décembre 2026\par}
+\end{titlepage}
+
+{\small\tableofcontents}
+\newpage
+
+% ============================================================================
+\section{Le projet en une minute}
+
+\begin{dire}
+« Le zellige est une mosaïque marocaine faite de petits carreaux colorés. Quand une partie est cassée, on ne sait plus
+exactement ce qu'il y avait. Notre projet prend une photo de zellige avec une zone effacée (un \emph{trou}) et propose
+\textbf{plusieurs façons de la compléter}. Nous avons comparé trois méthodes : une méthode classique sans intelligence
+artificielle (\textbf{Telea}), un réseau qui apprend à « dessiner » le trou (\textbf{GAN}), et un réseau qui pose des petits
+morceaux de motif un par un en tirant au sort (\textbf{VQ-VAE + PixelCNN}). Nous avons mesuré la qualité, la diversité, la
+vitesse et la mémoire utilisée. Résultat : le GAN est le plus fidèle mais donne toujours la même réponse ; le PixelCNN donne
+des réponses vraiment différentes, presque aussi bonnes pour l'œil. Une application permet de tout tester. »
+\end{dire}
+
+Le mot technique \textbf{inpainting} veut dire « peindre à l'intérieur » : remplir une zone manquante d'une image.
+
+\begin{retenir}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{But} : compléter un zellige abîmé, et proposer \textbf{plusieurs} réponses, pas une seule.
+  \item \textbf{Pourquoi plusieurs} : la zone effacée est perdue ; plusieurs motifs sont possibles. Montrer plusieurs
+        hypothèses est plus honnête qu'en imposer une.
+  \item \textbf{3 méthodes} : Telea (classique), GAN, VQ-VAE + PixelCNN.
+\end{itemize}
+\end{retenir}
+
+% ============================================================================
+\section{Les outils utilisés}
+
+\begin{itemize}
+  \item \textbf{Python} : le langage de programmation.
+  \item \textbf{PyTorch} : la bibliothèque qui sert à construire et entraîner les réseaux de neurones.
+  \item \textbf{OpenCV} : une bibliothèque de traitement d'images (elle contient Telea).
+  \item \textbf{Kaggle} : un site qui prête gratuitement un \textbf{GPU} (une carte graphique NVIDIA T4). Un GPU fait des milliers
+        de calculs en même temps : c'est indispensable pour entraîner un réseau. Tous nos calculs ont tourné là-bas.
+  \item \textbf{VS Code} : le logiciel où le code est écrit sur le PC.
+  \item \textbf{GitHub} : le site où le code est rangé et sauvegardé (dépôt \texttt{ayakorchi1/inpainting-patrimoine}).
+        Chaque sauvegarde s'appelle un \emph{commit}.
+  \item \textbf{Gradio} : une bibliothèque pour créer une petite application web (notre démo).
+  \item \textbf{Un assistant d'IA (Claude)} a aidé à écrire le code et les textes ; c'est déclaré dans le rapport.
+\end{itemize}
+
+\textbf{Organisation du dépôt} : \texttt{src/} (le code réutilisable : masques, mesures, modèles), \texttt{notebooks/}
+(les étapes, dans l'ordre 01 à 06), \texttt{configs/} (les réglages de chaque modèle), \texttt{results/} (tableaux et
+figures), \texttt{demo/} (l'application), \texttt{report/} (le rapport), \texttt{docs/} (éthique, licences, fiche des modèles).
+
+\begin{retenir}
+Le code est écrit une seule fois dans \texttt{src/}. Les notebooks Kaggle téléchargent ce code depuis GitHub et l'utilisent.
+Ainsi, il n'y a pas de copies différentes du même code.
+\end{retenir}
+
+% ============================================================================
+\section{Étape 1 : les données}
+
+\textbf{Ce qu'on a fait.} Nous avons pris le dataset Kaggle \emph{Moroccan Zellige} : 1\,560 images de 256\,$\times$\,256 pixels,
+rangées en deux classes, « true » (vrais zelliges) et « false » (autres images). Nous avons gardé seulement les
+\textbf{983 vrais zelliges}, puis nous les avons réduits en \textbf{128\,$\times$\,128} pixels.
+
+\textbf{Pourquoi.}
+\begin{itemize}
+  \item Garder seulement les vrais zelliges : on veut que le modèle apprenne le zellige, pas autre chose.
+  \item Réduire en 128\,$\times$\,128 : une image 4 fois plus petite se calcule beaucoup plus vite, et on doit rester sous
+        12\,Go de mémoire GPU (exigence du guide).
+\end{itemize}
+
+\textbf{Les trois groupes d'images.} Nous avons gardé le découpage d'origine :
+\begin{itemize}
+  \item \textbf{697 images d'entraînement} : le modèle apprend avec elles (comme les exercices d'un cours) ;
+  \item \textbf{143 images de validation} : on vérifie pendant l'apprentissage, pour choisir le meilleur moment
+        (comme un examen blanc) ;
+  \item \textbf{143 images de test} : utilisées une seule fois, à la fin, pour la note finale (comme l'examen). Le modèle ne les
+        a jamais vues.
+\end{itemize}
+
+\textbf{Augmentation des données.} Pendant l'entraînement, chaque image est parfois retournée ou tournée d'un quart de tour.
+Le zellige reste un zellige, mais le modèle voit plus de variété : c'est utile car 697 images, c'est peu.
+
+\begin{retenir}
+983 vrais zelliges, 128\,$\times$\,128, découpage 697 / 143 / 143. Le test n'est jamais utilisé pour apprendre.
+\end{retenir}
+
+% ============================================================================
+\section{Étape 2 : fabriquer les trous}
+
+On n'a pas de vrais zelliges abîmés avec leur original. Alors on \textbf{simule} les dégâts : on prend une image complète et on
+efface une zone. Comme on garde l'original, on peut comparer la réparation à la vérité.
+
+\textbf{Le masque} est une image en noir et blanc de la même taille : 1 = pixel effacé, 0 = pixel connu.
+
+\textbf{Trois formes de trou} :
+\begin{itemize}
+  \item \textbf{central} : un carré au milieu ;
+  \item \textbf{carré} : un carré placé au hasard ;
+  \item \textbf{irrégulier} : des traits épais, comme des fissures.
+\end{itemize}
+\textbf{Trois tailles} : 10\,\%, 20\,\% et 40\,\% de l'image. Donc $3 \times 3 = $ \textbf{9 configurations} de test.
+
+\textbf{Pourquoi des trous fixes ?} Pour le test, les trous sont tirés une seule fois avec une \textbf{graine} (le nombre 2026).
+Une graine, c'est le point de départ du hasard : même graine = même hasard. Toutes les méthodes sont donc notées sur
+\textbf{exactement les mêmes trous} : la comparaison est juste.
+
+Pour l'entraînement, au contraire, chaque image reçoit un \textbf{nouveau trou au hasard} à chaque fois (forme au hasard,
+5 à 45\,\%). Le modèle apprend ainsi à réparer n'importe quel trou.
+
+\begin{retenir}
+9 configurations de test (3 formes $\times$ 3 tailles), toujours les mêmes grâce à la graine 2026. À l'entraînement, des trous
+toujours nouveaux. Règle importante : les pixels connus ne sont jamais modifiés, on ne garde le résultat que dans le trou.
+\end{retenir}
+
+% ============================================================================
+\section{Étape 3 : comment on note une réparation}
+
+Juger une réparation n'est pas simple : une proposition peut être belle et différente de l'original. On utilise donc
+plusieurs mesures, chacune regarde quelque chose de différent.
+
+\begin{center}
+\begin{tabular}{>{\bfseries}l p{8.2cm} c}
+\toprule
+Mesure & Ce qu'elle regarde & Meilleur si \\
+\midrule
+PSNR & La différence pixel par pixel avec l'original, \textbf{seulement dans le trou}. En décibels (dB). & plus haut \\
+SSIM & La ressemblance de \textbf{structure} (contours, contrastes) sur l'image entière. Entre 0 et 1. & plus haut \\
+LPIPS & La différence « \textbf{comme un œil humain} », mesurée par un réseau de neurones déjà entraîné. & plus bas \\
+Diversité & À quel point les 4 propositions sont différentes entre elles (de 0 à 255). & plus haut \\
+Meilleure des 4 & On garde la proposition la plus proche de l'original. & --- \\
+Temps & Combien de millisecondes (ms) pour une proposition. & plus bas \\
+Mémoire GPU & Le maximum de mémoire de la carte graphique utilisé (limite : 12\,Go). & plus bas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{image}[Pourquoi le PSNR aime le flou]
+Imagine qu'on te demande de deviner la couleur d'une case cachée, qui peut être noire ou blanche. Si tu réponds « gris »,
+tu n'as jamais complètement faux : le PSNR te donne une note moyenne correcte. Si tu réponds « noir » et que c'était blanc,
+tu as très faux. Le PSNR récompense donc les réponses \textbf{floues et moyennes}. Le LPIPS, lui, compare comme un œil :
+il voit que le gris flou ne ressemble pas à un zellige, et il le punit.
+\end{image}
+
+\begin{retenir}
+Aucune mesure ne suffit seule. PSNR et SSIM comparent à l'original ; LPIPS est plus proche de notre jugement ;
+la diversité mesure ce que le sujet demande : \textbf{plusieurs} propositions différentes.
+\end{retenir}
+
+% ============================================================================
+\section{Étape 4 : la méthode classique, Telea}
+
+\textbf{Comment ça marche.} L'algorithme de Telea (2004), disponible dans OpenCV, remplit le trou \textbf{du bord vers le centre}.
+Chaque pixel manquant reçoit une moyenne des pixels voisins déjà connus, en suivant la direction des contours.
+
+\begin{image}
+C'est comme une goutte d'encre qui s'étale depuis les bords du trou : les couleurs du bord coulent vers l'intérieur.
+\end{image}
+
+\textbf{Résultats.} PSNR 11,90\,dB, SSIM 0,784, LPIPS 0,249. Très rapide (11\,ms, sans GPU).
+Mais : le résultat est \textbf{flou}, sans aucun carreau ni joint, et c'est toujours \textbf{la même réponse} (diversité 0),
+car il n'y a pas de hasard. Nous avons aussi testé Navier-Stokes, une autre méthode d'OpenCV : résultats presque identiques.
+
+\textbf{Pourquoi l'utiliser ?} C'est la \textbf{référence} (on dit aussi \emph{baseline}) : une méthode avec intelligence
+artificielle doit faire mieux qu'elle, sinon elle ne sert à rien.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{baseline_exemples.png}
+\caption{Telea : la zone est remplie par un flou de couleurs qui vient des bords.}
+\end{figure}
+
+% ============================================================================
+\section{Étape 5 : le GAN}
+
+\subsection{L'idée : un faussaire et un expert}
+Un \textbf{GAN} (réseau génératif adverse) est formé de \textbf{deux réseaux} qui s'entraînent l'un contre l'autre :
+\begin{itemize}
+  \item le \textbf{générateur} (le faussaire) reçoit l'image trouée et doit remplir le trou ;
+  \item le \textbf{discriminateur} (l'expert) reçoit des images et doit dire si elles sont vraies ou réparées.
+\end{itemize}
+Le faussaire s'améliore pour tromper l'expert, l'expert s'améliore pour démasquer le faussaire. À la fin, le faussaire
+fait des réparations très réalistes.
+
+\subsection{Les pièces du GAN}
+\begin{itemize}
+  \item \textbf{Le générateur est un U-Net} : il réduit l'image pour comprendre l'ensemble (comme prendre du recul), puis
+        l'agrandit pour redessiner les détails. Des « ponts » relient les étapes de même taille pour ne pas perdre les détails.
+  \item \textbf{Ce qu'il reçoit} : l'image trouée, le masque (où est le trou), et un \textbf{bruit} au hasard. Le bruit devait
+        permettre d'obtenir des propositions différentes.
+  \item \textbf{Le discriminateur est un PatchGAN} : au lieu de juger l'image entière, il juge chaque petit morceau
+        (une grille de 14\,$\times$\,14 morceaux). Il vérifie ainsi que la texture est réaliste partout.
+  \item \textbf{La note du faussaire} (la \emph{perte}) : $100 \times$ l'écart avec l'original dans le trou, plus un bonus
+        quand il trompe l'expert. Le 100 force à rester proche de l'original.
+\end{itemize}
+
+\subsection{Deux versions}
+\begin{itemize}
+  \item \textbf{v1} : 150 passages sur les données (\emph{epochs}), 18 minutes. Un peu mieux que Telea, mais motif en
+        quadrillage.
+  \item \textbf{v2} (version finale) : nous avons ajouté des \textbf{convolutions dilatées}. Une convolution regarde
+        normalement les pixels juste à côté ; une convolution dilatée regarde des pixels \textbf{plus éloignés}, en sautant
+        des cases. Le réseau voit donc plus de contexte autour du trou, ce qui aide pour les grands trous.
+        300 epochs, 40 minutes, 2,2\,Go de mémoire, 10 millions de paramètres (les « réglages » que le réseau apprend).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{gan_comparaison_v1_v2.png}
+\caption{GAN v1 contre v2 : la v2 dessine de vraies tesselles avec des joints.}
+\end{figure}
+
+\subsection{Résultats et défaut}
+GAN v2 : \textbf{PSNR 12,73\,dB, SSIM 0,818, LPIPS 0,124}, le meilleur sur presque tout, et très rapide (2,4\,ms).
+\textbf{Mais les 4 propositions sont presque identiques} (diversité 7/255).
+
+\begin{image}[Pourquoi le GAN donne toujours la même réponse]
+Pendant l'entraînement, le faussaire est puni (le $\times 100$) dès qu'il s'éloigne de l'original. Il a donc appris que la
+solution la plus sûre est de toujours donner \textbf{la même réponse moyenne}, et d'\textbf{ignorer le bruit}. On appelle ça
+l'\textbf{effondrement des modes} (\emph{mode collapse}) : un défaut connu des GAN.
+\end{image}
+
+% ============================================================================
+\section{Étape 6 : VQ-VAE + PixelCNN}
+
+Cette méthode fonctionne en \textbf{deux temps}, comme si on transformait l'image en mosaïque de petites pièces.
+
+\subsection{Le VQ-VAE : transformer l'image en « tesselles »}
+\begin{itemize}
+  \item Il découpe l'image 128\,$\times$\,128 en une grille de \textbf{32\,$\times$\,32 cases} (chaque case = 4\,$\times$\,4 pixels).
+  \item Il a appris un \textbf{dictionnaire de 512 petits motifs} (les « codes »). Chaque case est remplacée par le numéro
+        du motif qui lui ressemble le plus.
+  \item Un décodeur fait le chemin inverse : à partir de la grille de numéros, il redessine l'image.
+\end{itemize}
+\textbf{Résultat} : il redessine une image avec PSNR 20,8\,dB et SSIM 0,842, et il utilise les 512 motifs.
+
+\begin{image}
+C'est comme une boîte de 512 sortes de petits carreaux. On décrit n'importe quel zellige en disant quel carreau va dans
+chaque case de la grille.
+\end{image}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{vqvae_reconstructions_v1.png}
+\caption{Le VQ-VAE redessine les images à partir de leur grille de codes (un peu plus floues que l'original).}
+\end{figure}
+
+\subsection{Le PixelCNN : poser les carreaux un par un, en tirant au sort}
+\begin{itemize}
+  \item Le trou correspond à des cases vides dans la grille.
+  \item Le PixelCNN remplit ces cases \textbf{une par une}, dans l'ordre de lecture (de gauche à droite, de haut en bas).
+  \item Pour chaque case, il calcule la \textbf{probabilité} de chacun des 512 carreaux, en regardant les cases déjà posées
+        et les cases connues autour du trou. Puis il \textbf{tire au sort} un carreau selon ces probabilités.
+  \item Comme c'est un tirage au sort, \textbf{chaque essai donne une proposition différente} : c'est ce qui crée la diversité.
+\end{itemize}
+
+\begin{image}
+C'est comme compléter un puzzle avec un dé pipé : les pièces les plus probables sortent plus souvent, mais pas toujours.
+Si on recommence, on obtient un autre puzzle, cohérent lui aussi.
+\end{image}
+
+\subsection{Le sur-apprentissage}
+Le PixelCNN a \textbf{appris par cœur} ses images d'entraînement : sa note s'améliore sur l'entraînement mais se dégrade sur
+la validation après l'epoch 25. On a donc gardé le modèle de l'epoch 25. C'est le \textbf{sur-apprentissage} : comme un élève
+qui apprend les réponses des exercices par cœur sans comprendre, et rate l'examen.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{pixelcnn_courbes_v1.png}
+\caption{La perte de validation remonte après l'epoch 25 : signe de sur-apprentissage.}
+\end{figure}
+
+\subsection{La température}
+Au moment du tirage, on peut régler une \textbf{température} :
+\begin{itemize}
+  \item température basse (0,5) : le tirage choisit plus souvent les carreaux les plus probables (plus « prudent », moins varié) ;
+  \item température haute (1,0) : plus de surprise, plus de variété.
+\end{itemize}
+Nous avons testé 1,0 ; 0,7 ; 0,5 \textbf{sans réentraîner}. L'effet est petit. Nous avons gardé \textbf{0,7} pour la démo
+(couleurs plus proches du contexte).
+
+\subsection{Résultats}
+PSNR 9,2 à 9,4\,dB (moins bon que Telea !), SSIM 0,75, mais \textbf{LPIPS 0,142} (bien meilleur que Telea, proche du GAN), et
+\textbf{diversité 67 à 70/255}, dix fois plus que le GAN. Plus lent : environ 430\,ms par proposition, car il décide case par
+case. Visuellement : 4 propositions vraiment différentes, mais un aspect de « granito » (taches de couleur, sans étoile).
+
+% ============================================================================
+\section{Étape 7 : les résultats}
+
+\subsection{Le tableau final}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Méthode & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Diversité $\uparrow$ & Temps / proposition \\
+\midrule
+Telea & 11,90 & 0,784 & 0,249 & 0 & 11\,ms \\
+GAN v2 & \textbf{12,73} & \textbf{0,818} & \textbf{0,124} & 7,2 & \textbf{2,4\,ms} \\
+PixelCNN ($T=1{,}0$) & 9,17 & 0,748 & 0,142 & \textbf{69,9} & 428\,ms \\
+PixelCNN ($T=0{,}7$) & 9,38 & 0,754 & 0,151 & 67,1 & 430\,ms \\
+\bottomrule
+\end{tabular}
+\caption{Moyennes sur les 143 images de test et les 9 configurations de trous. Mémoire : au plus 3,1\,Go (limite 12\,Go).}
+\end{table}
+
+\subsection{Les 4 idées à savoir expliquer}
+\begin{enumerate}
+  \item \textbf{Le GAN est le plus fidèle} sur toutes les mesures, et le plus rapide.
+  \item \textbf{Le PSNR et le LPIPS ne sont pas d'accord} sur Telea contre PixelCNN : le PSNR préfère Telea (flou), le LPIPS
+        préfère le PixelCNN (textures nettes). C'est un résultat important : le choix de la mesure change le classement.
+  \item \textbf{Plus le trou est grand, plus c'est difficile}, surtout pour Telea (LPIPS 0,12 à 10\,\%, 0,41 à 40\,\%).
+        L'avance du GAN augmente avec la taille du trou, grâce aux convolutions dilatées.
+  \item \textbf{La diversité a une vraie valeur} : si on garde la meilleure des 4 propositions, le PixelCNN s'améliore
+        nettement, et pour les trous de 40\,\% sa meilleure proposition est \textbf{plus proche de l'original que celle du GAN}
+        (LPIPS 0,212 contre 0,217).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{lpips_taille_trou.png}
+\caption{LPIPS selon la taille du trou (plus bas = mieux) : Telea se dégrade beaucoup plus vite.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{compromis_final.png}
+\caption{Le résumé du projet : en bas = plus fidèle, à droite = plus varié. Aucune méthode n'est à la fois en bas et à droite.}
+\end{figure}
+
+\begin{retenir}
+La conclusion du projet tient en une phrase : \textbf{aucune méthode n'est à la fois fidèle et variée}. Le GAN donne
+\emph{une} bonne réponse ; le PixelCNN donne \emph{plusieurs} hypothèses, presque aussi bonnes pour l'œil.
+\end{retenir}
+
+% ============================================================================
+\section{Étape 8 : l'application de démonstration}
+
+\textbf{Ce qu'elle fait} : on charge une photo (ou une des 143 images de test), on peint la zone abîmée au pinceau
+(ou on choisit un trou automatique), on choisit la méthode, et on obtient \textbf{4 propositions}, avec le temps de calcul et
+la diversité. Un avertissement rappelle que ce sont des propositions, pas une reconstitution historique.
+
+\textbf{Où elle tourne} : sur Kaggle, dans le notebook 05, avec le GPU. Il faut lancer les blocs un par un ; le dernier
+affiche un lien \texttt{https://...gradio.live} à ouvrir (pas celui en 127.0.0.1). Le lien marche tant que le notebook tourne.
+
+\textbf{Pourquoi pas de lien permanent ?} Nous avons préparé une version pour Hugging Face Spaces et l'avons testée sans GPU,
+mais l'hébergement d'une application Gradio y est devenu payant. Sans GPU, le PixelCNN prend aussi 1 à 2 minutes.
+
+\begin{dire}
+« Le même trou avec le GAN : 4 réponses presque identiques, en quelques millisecondes. Avec le PixelCNN : 4 réponses
+différentes, en quelques secondes. On voit directement le compromis entre fidélité et diversité. »
+\end{dire}
+
+% ============================================================================
+\section{Limites et éthique}
+
+\textbf{Limites}
+\begin{itemize}
+  \item \textbf{Aucune méthode ne prolonge la géométrie} (les étoiles) : les modèles apprennent des textures locales
+        (carreaux, joints, couleurs), pas la règle du motif entier.
+  \item \textbf{Peu de données} (697 images), petite taille (128\,$\times$\,128), dégâts \textbf{simulés}.
+  \item Le GAN n'est pas varié ; le PixelCNN sur-apprend.
+\end{itemize}
+
+\textbf{Éthique}
+\begin{itemize}
+  \item \textbf{Vérité historique} : une image inventée pourrait être prise pour l'état d'origine. Réponse : avertissement
+        permanent, image abîmée toujours visible, plusieurs propositions.
+  \item \textbf{Respect des artisans} (les \emph{maâlems}) : l'outil aide à imaginer des hypothèses, il ne remplace pas leur savoir.
+  \item \textbf{Droits des images} : le dataset est cité, ses images ne sont pas redistribuées dans notre dépôt.
+  \item \textbf{Coût énergétique} : environ 5 à 6 heures de GPU au total.
+  \item \textbf{Transparence} : l'aide d'un assistant d'IA est déclarée.
+\end{itemize}
+
+% ============================================================================
+\section{Comment présenter le projet}
+
+\subsection{Plan pour 10 minutes à trois}
+\begin{center}
+\begin{tabular}{p{5.6cm} p{8cm} c}
+\toprule
+Partie & Diapositives & Durée \\
+\midrule
+Personne 1 : le problème et le protocole & couverture, objectif, données, méthodes, mesures & 3 min \\
+Personne 2 : les résultats & Telea/GAN, PixelCNN, tableau, PSNR/LPIPS, compromis, taille & 4 min \\
+Personne 3 : démo et conclusion & démo en direct, limites, conclusion & 3 min \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Conseils}
+\begin{itemize}
+  \item Chacun doit pouvoir expliquer \textbf{tout} le projet : le jury peut poser une question à n'importe qui.
+  \item Utiliser des images simples : le faussaire et l'expert (GAN), le puzzle avec un dé (PixelCNN), la goutte d'encre (Telea).
+  \item Toujours relier un chiffre à une idée : « 0,124 contre 0,249 en LPIPS : le GAN est deux fois plus proche de l'original
+        pour l'œil ».
+  \item Relancer la démo 30 minutes avant ; si elle ne marche pas, utiliser les captures du diaporama.
+\end{itemize}
+
+% ============================================================================
+\section{Questions probables du jury et réponses}
+
+\q{Pourquoi proposer plusieurs complétions ?}
+\rep{Parce que la zone effacée est perdue : plusieurs motifs sont possibles. Montrer plusieurs hypothèses est plus honnête et
+aide un expert à choisir.}
+
+\q{Pourquoi avoir réduit les images en 128\,$\times$\,128 ?}
+\rep{Pour aller plus vite et rester sous 12\,Go de mémoire GPU. C'est un compromis : on perd des détails fins.}
+
+\q{À quoi sert l'ensemble de test ?}
+\rep{À noter honnêtement le modèle sur des images qu'il n'a jamais vues, une seule fois à la fin. Si on l'utilisait pour
+choisir les réglages, la note serait trop optimiste.}
+
+\q{Pourquoi le PixelCNN a-t-il un moins bon PSNR que Telea alors qu'il est plus beau ?}
+\rep{Le PSNR compare pixel par pixel : un flou moyen n'est jamais très loin de la vérité, alors qu'un carreau net mais
+mal placé est très pénalisé. Le LPIPS, plus proche de l'œil, classe le PixelCNN bien devant Telea.}
+
+\q{Pourquoi les 4 propositions du GAN sont-elles identiques ?}
+\rep{Le GAN a appris à ignorer son bruit, car il était fortement puni quand il s'éloignait de l'original. C'est
+l'effondrement des modes, un défaut connu. On pourrait ajouter une règle qui récompense la diversité.}
+
+\q{Qu'est-ce qu'une convolution dilatée ?}
+\rep{Une convolution qui regarde des pixels plus éloignés en sautant des cases. Le réseau voit plus de contexte sans devenir
+plus lourd. C'est ce qui a amélioré le GAN v2 sur les grands trous.}
+
+\q{Qu'est-ce que le sur-apprentissage, et comment l'avez-vous géré ?}
+\rep{Le modèle apprend par cœur les images d'entraînement et devient moins bon sur de nouvelles images. On l'a vu sur la courbe
+de validation du PixelCNN et on a gardé le modèle de l'epoch 25, le meilleur sur la validation.}
+
+\q{À quoi sert la température ?}
+\rep{Elle règle le tirage au sort : basse, le modèle prend plus souvent les carreaux les plus probables ; haute, il ose plus.
+L'effet sur nos résultats est petit.}
+
+\q{Pourquoi le PixelCNN est-il plus lent ?}
+\rep{Il pose les carreaux un par un : pour un trou de 20\,\%, environ 290 cases, donc environ 290 passages du réseau. Le GAN
+complète tout en un seul passage.}
+
+\q{Quelle méthode choisiriez-vous ?}
+\rep{Pour une seule réparation fidèle et rapide : le GAN v2. Pour proposer plusieurs hypothèses à un expert, ce que demande
+le sujet : le VQ-VAE + PixelCNN.}
+
+\q{Votre outil peut-il servir à une vraie restauration ?}
+\rep{Pas directement : il propose des hypothèses visuelles. Une vraie restauration se décide avec les artisans et des sources
+historiques.}
+
+\q{Avez-vous utilisé une IA ?}
+\rep{Oui, un assistant d'IA nous a aidés à écrire le code et les textes ; c'est déclaré. Nous avons lancé les expériences,
+analysé les résultats et fait les choix, et nous pouvons expliquer chaque étape.}
+
+\q{Que feriez-vous avec plus de temps ?}
+\rep{Régulariser le PixelCNN, rendre le GAN plus varié, utiliser la répétition du motif du zellige (copier une partie intacte),
+passer à une plus grande résolution et utiliser de vraies photos de zelliges abîmés.}
+
+% ============================================================================
+\section{Petit dictionnaire}
+
+\begin{description}[leftmargin=0pt,itemsep=3pt]
+  \item[Inpainting] Remplir une zone manquante d'une image.
+  \item[Masque] Image qui indique le trou : 1 = effacé, 0 = connu.
+  \item[Graine] Nombre de départ du hasard ; même graine = mêmes résultats.
+  \item[Réseau de neurones] Programme qui apprend à partir d'exemples en ajustant des millions de paramètres.
+  \item[Paramètres] Les nombres que le réseau ajuste pendant l'apprentissage.
+  \item[Epoch] Un passage complet sur toutes les images d'entraînement.
+  \item[Perte] La « note d'erreur » que le réseau essaie de faire baisser pendant l'apprentissage.
+  \item[Convolution] Petit filtre qui regarde une zone de pixels pour y détecter un motif (bord, couleur, texture).
+  \item[GPU] Carte graphique qui fait des milliers de calculs en même temps.
+  \item[GAN] Deux réseaux, un faussaire et un expert, qui s'entraînent l'un contre l'autre.
+  \item[U-Net] Réseau qui réduit puis agrandit l'image, avec des ponts pour garder les détails.
+  \item[PatchGAN] Expert qui juge l'image morceau par morceau.
+  \item[VQ-VAE] Réseau qui transforme l'image en grille de codes (512 petits motifs) et sait la redessiner.
+  \item[PixelCNN] Réseau qui remplit une grille case par case, en tirant au sort selon des probabilités.
+  \item[Température] Réglage du tirage au sort : bas = prudent, haut = varié.
+  \item[Sur-apprentissage] Apprendre par cœur au lieu de comprendre.
+  \item[Effondrement des modes] Défaut d'un GAN qui donne toujours la même réponse.
+  \item[PSNR, SSIM, LPIPS] Mesures de ressemblance avec l'original (voir étape 3).
+  \item[Baseline] Méthode de référence, simple, à battre.
+  \item[Commit] Sauvegarde du code sur GitHub, avec un message qui décrit le changement.
+\end{description}
+
+\end{document}
