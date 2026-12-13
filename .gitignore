@@ -227,3 +227,6 @@ data/processed/
 *.pt
 *.pth
 *.ckpt
+
+# Documents personnels (non partagés)
+perso/
