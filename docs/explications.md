@@ -988,3 +988,33 @@ est le même que celui du curseur « Exemple » de la démo ; on peut aussi char
   ce carnet et sur la couverture du diaporama.
 - `docs/presentation_projet_et_application.pdf` est ajouté au dépôt (document de présentation du projet et de l'application).
 - Reste à faire par l'équipe : se répartir les diapositives, répéter (≈ 10 min), relancer la démo sur Kaggle le jour J.
+
+## 12) Application permanente sur Hugging Face Spaces
+
+**Ce qu'on a fait.** La démo Kaggle ne marche que pendant que le notebook tourne. Pour avoir un **lien permanent**, on a préparé
+une version pour **Hugging Face Spaces**, un site gratuit qui héberge des applications Gradio. Le programme
+`demo/preparer_space.py` rassemble dans `build/space/` tout ce qu'il faut : l'application, le code `src/`, les 3 modèles
+entraînés et une page de présentation. Aucune image du dataset n'est copiée (pas de redistribution).
+
+**Notion clé : GPU contre processeur (CPU).** L'offre gratuite n'a pas de GPU. Un GPU fait des milliers de calculs en même temps ;
+un processeur en fait beaucoup moins. Résultats mesurés sur le PC (4 cœurs), pour 4 propositions :
+
+| Méthode | Sans GPU | Avec GPU (Kaggle) |
+|---|---|---|
+| Telea | 3-30 ms | 11 ms (déjà sur CPU) |
+| GAN v2 | 0,3-0,8 s | ≈ 10 ms |
+| VQ-VAE + PixelCNN | **65 s (trou 20 %) à 130 s (40 %)** | ≈ 4 s |
+
+Le PixelCNN est lent car il tire les tesselles **une par une** (jusqu'à plusieurs centaines de passages du réseau), alors que le
+GAN complète l'image en **un seul passage**. Sans GPU, l'application propose donc le GAN par défaut et prévient que le PixelCNN est lent.
+
+**Pour publier** : créer un compte sur huggingface.co, *New Space* → SDK Gradio → CPU basic (gratuit), puis glisser tout le contenu
+de `build/space/` dans *Files → Add file → Upload files*. Détails dans `demo/README.md`.
+
+### Questions probables du jury
+1. **« Peut-on tester votre application sans vous ? »** Oui, avec le lien Hugging Face, toujours en ligne. Elle est plus lente
+   que sur Kaggle car elle n'a pas de GPU ; pour la soutenance, on utilise la version Kaggle.
+2. **« Pourquoi le PixelCNN est-il si lent sans GPU, et pas le GAN ? »** Le GAN produit toute l'image en un seul calcul. Le PixelCNN
+   décide case par case : pour un trou de 20 %, environ 290 cases, donc environ 290 passages du réseau.
+3. **« Avez-vous mis les images du dataset en ligne ? »** Non : seulement le code et les modèles entraînés. L'utilisateur charge
+   sa propre photo de zellige.
