@@ -1046,3 +1046,19 @@ comprendre, les chiffres à connaître, un plan de présentation à trois, 13 qu
 1. *Pourquoi un graphique fidélité / diversité ?* Parce que le sujet demande plusieurs propositions : une méthode fidèle mais sans diversité (le GAN) ne répond qu'à moitié. Le graphique montre les deux d'un coup.
 2. *Pourquoi le classement change entre PSNR et LPIPS ?* Le PSNR récompense une couleur moyenne floue ; le LPIPS juge comme un œil et punit ce flou.
 3. *Quelle méthode choisiriez-vous ?* Le GAN v2 pour une seule réparation fidèle et rapide. Le PixelCNN pour proposer plusieurs hypothèses à un artisan, ce qui est l'objectif du sujet.
+
+## 15) Explication du diaporama et script oral (`docs/explication_diaporama.pdf`)
+
+**Ce qu'on a fait.** Un PDF de 15 pages qui suit `report/soutenance.pptx`. La première page donne le déroulé en 10 min (3 parties), les 5 chiffres à connaître et des conseils pour le jour J. Ensuite, **une page par diapositive** :
+- l'image de la diapositive ;
+- ce qu'elle montre ;
+- l'explication en détail ;
+- une question probable du jury avec sa réponse ;
+- **en bas, le script à dire au prof**, avec le temps visé (10 min 30 au total).
+
+Source : `docs/explication_diaporama.tex`, avec les images dans `docs/diapos/` (s01.jpg à s14.jpg). Pour le recompiler : `tectonic -X compile docs/explication_diaporama.tex`.
+
+**Questions probables du jury**
+1. *Vous lisez un texte ?* Non : le script sert à répéter. Le jour J, on dit les idées avec nos mots, en regardant le jury.
+2. *Qui présente quoi ?* Une personne par partie : diapositives 1-5, 6-11, puis 12-14 avec la démo.
+3. *Combien de temps pour la démo ?* Environ 1 min : le même trou avec le GAN puis avec le PixelCNN, pour montrer le compromis.

@@ -1,0 +1,487 @@
+% Explication détaillée de chaque diapositive de report/soutenance.pptx + script oral.
+% Compilation : tectonic -X compile docs/explication_diaporama.tex  (ou Overleaf). Images dans docs/diapos/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.1cm,top=2.2cm,bottom=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{diapos/}}
+
+\definecolor{vert}{HTML}{1F6B52}
+\definecolor{ocre}{HTML}{C98A1B}
+\definecolor{bleu}{HTML}{1D4E89}
+\definecolor{gris}{HTML}{555555}
+\titleformat{\section}{\Large\bfseries\color{vert}}{}{0em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ocre}}{}{0em}{}
+\titlespacing*{\section}{0pt}{0ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus .3ex}{0.3ex}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Explication du diaporama de soutenance}
+\fancyhead[R]{\small\color{gris}Restaurer le zellige par inpainting}
+\fancyfoot[C]{\small\thepage}
+
+\newtcolorbox{script}[1]{colback=bleu!6,colframe=bleu,boxrule=0.6pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\textbf{Script à dire au prof} \hfill \textbf{#1}},fonttitle=\small\bfseries,coltitle=white}
+\newtcolorbox{retenir}{colback=vert!6,colframe=vert,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  title={\textbf{Si le jury demande}},fonttitle=\small\bfseries,coltitle=white}
+
+\newcommand{\diapo}[2][0.78]{\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2ex}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ page de garde
+\begin{center}
+  {\LARGE\bfseries\color{vert} Explication du diaporama de soutenance\par}
+  \vspace{1ex}
+  {\large Restaurer le zellige par inpainting\par}
+  \vspace{1ex}
+  {\color{gris} KORCHI Aya \quad·\quad BELBIAD Meryem Marjana \quad·\quad AZOUGAGH Younes \quad·\quad décembre 2026\par}
+\end{center}
+\vspace{2ex}
+
+\section*{Comment utiliser ce document}
+Ce document suit le fichier \texttt{report/soutenance.pptx}, \textbf{une page par diapositive}. Sur chaque page :
+\begin{enumerate}
+  \item l'image de la diapositive ;
+  \item \textbf{ce qu'elle montre} : chaque élément visible, expliqué ;
+  \item \textbf{l'explication en détail} : ce qu'il faut avoir compris pour en parler sans lire ;
+  \item un encadré \textbf{« Si le jury demande »} avec une question probable et sa réponse ;
+  \item en bas, le \textbf{script à dire au prof}, avec le temps visé.
+\end{enumerate}
+Le script est écrit pour être dit à voix haute, avec « nous ». Ne l'apprenez pas mot à mot : retenez les idées et dites-les avec vos mots.
+
+\section*{Le déroulé en 10 minutes}
+\begin{center}
+\begin{tabular}{>{\bfseries}l l l r}
+\toprule
+Partie & Diapositives & Sujet & Temps \\
+\midrule
+1 & 1 à 5 & Le problème, les données, les méthodes, les mesures & 3 min 30 \\
+2 & 6 à 11 & Les résultats : images, tableau, graphiques & 4 min 30 \\
+3 & 12 à 14 & La démo, les limites, la conclusion & 2 min 30 \\
+\midrule
+ & & \textbf{Total} & \textbf{10 min 30} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{À trois :} une personne par partie, par exemple. Celle qui présente la partie 3 lance la démo. Si vous dépassez le temps, raccourcissez les diapositives 3 et 5, qui sont les plus faciles à résumer.
+
+\section*{Les 5 chiffres à connaître par cœur}
+\begin{itemize}
+  \item \textbf{983} vrais zelliges, en \textbf{128 × 128} pixels, découpés en 697 / 143 / 143.
+  \item \textbf{9} types de trous : 3 formes × 3 tailles (10, 20, 40 \%).
+  \item \textbf{GAN v2} : LPIPS \textbf{0,124} (le meilleur), PSNR 12,73 dB, \textbf{2,4 ms} par image.
+  \item \textbf{PixelCNN} : diversité \textbf{69,9} contre \textbf{7,2} pour le GAN, soit 10 fois plus varié.
+  \item Mémoire : \textbf{3,1 Go au plus}, pour une limite de 12 Go.
+\end{itemize}
+
+\section*{Conseils pour le jour J}
+\begin{itemize}
+  \item Ouvrez le fichier avec \textbf{Alt + F5} (mode Présentateur) : vos notes s'affichent sur votre écran, pas sur le projecteur.
+  \item Lancez la démo Kaggle \textbf{30 minutes avant} et gardez le lien \texttt{gradio.live} ouvert dans un onglet.
+  \item Si la démo ne marche pas, restez sur la diapositive 12 : elle montre déjà les 4 propositions.
+  \item Regardez le jury, pas l'écran. Montrez les éléments avec la main ou le pointeur.
+\end{itemize}
+
+% ================================================================== 1
+\newpage
+\section{Diapositive 1 : la couverture}
+\diapo{s01.jpg}
+
+\subsection{Ce que montre la diapositive}
+Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méthodes pour proposer plusieurs complétions), vos trois noms et la date. L'étoile à 8 branches rappelle les motifs du zellige ; on la retrouve en petit sur toutes les pages.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Zellige} : mosaïque marocaine faite de petits carreaux de terre émaillée, taillés à la main et assemblés en motifs géométriques.
+  \item \textbf{Inpainting} : « peindre à l'intérieur ». C'est le nom technique pour \textbf{remplir automatiquement une zone effacée} d'une image.
+  \item \textbf{Les trois méthodes} : Telea (OpenCV, sans apprentissage), un GAN, et un VQ-VAE + PixelCNN. On les présente à la diapositive 4.
+  \item Le mot important du sous-titre est \textbf{« plusieurs »} : le sujet ne demande pas une seule réponse, mais plusieurs propositions possibles.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi le zellige ? »} Parce que c'est un patrimoine qui s'abîme (carreaux tombés, fissures) et parce que ses motifs réguliers sont un bon test : on voit tout de suite si une complétion respecte le motif ou non.
+\end{retenir}
+
+\begin{script}{≈ 20 s}
+« Bonjour. Notre projet s'appelle \emph{Restaurer le zellige par inpainting}. L'inpainting, c'est compléter automatiquement la partie abîmée d'une image. Nous avons comparé trois méthodes, de la plus simple à la plus générative, et nous allons vous montrer qu'elles font des compromis différents entre être fidèle à l'original et proposer des versions variées. »
+\end{script}
+
+% ================================================================== 2
+\newpage
+\section{Diapositive 2 : l'objectif}
+\diapo{s02.jpg}
+
+\subsection{Ce que montre la diapositive}
+À gauche, quatre idées : ce qu'est le zellige, le problème, ce qu'est l'inpainting, et notre objectif. En bas à gauche, l'objectif en une ligne : \textbf{1 image abîmée → 4 propositions}. À droite, des exemples réels : chaque ligne est un trou plus grand (10, 20, 40 \%). Les colonnes : l'image abîmée (trou blanc), Telea, notre GAN v2, et l'original.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item Quand un morceau de zellige est perdu, \textbf{personne ne sait exactement} ce qu'il y avait. Plusieurs remplissages peuvent être corrects.
+  \item C'est pourquoi on veut \textbf{plusieurs propositions} : un artisan (maâlem) ou un restaurateur peut comparer et choisir.
+  \item On compare les propositions avec des \textbf{mesures chiffrées} (diapositive 5), en respectant une contrainte du sujet : tout doit tourner sur une carte graphique de \textbf{12 Go au maximum} (Kaggle ou Colab).
+  \item Sur les images, on voit déjà la différence : Telea fait une tache floue, le GAN dessine des carreaux.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi 4 propositions et pas 1 ? »} Parce que la zone perdue a plusieurs réponses plausibles. Une seule proposition donnerait l'illusion de connaître la vérité.
+\end{retenir}
+
+\begin{script}{≈ 40 s}
+« Le zellige suit une géométrie précise. Quand des carreaux tombent, la partie manquante est perdue, et on ne peut pas savoir avec certitude ce qu'il y avait. Notre objectif n'est donc pas de deviner une seule réponse, mais de proposer plusieurs complétions cohérentes : à partir d'une image abîmée, la méthode doit proposer quatre versions. Nous les comparons ensuite avec des mesures chiffrées, en restant sous la limite de 12 gigaoctets de mémoire graphique. À droite, vous voyez déjà un exemple : Telea produit un flou, notre GAN dessine des carreaux. »
+\end{script}
+
+% ================================================================== 3
+\newpage
+\section{Diapositive 3 : les données et les trous}
+\diapo{s03.jpg}
+
+\subsection{Ce que montre la diapositive}
+Quatre chiffres : 983 images gardées, taille 128 × 128, découpage 697 / 143 / 143, et 9 configurations de trous. En dessous, les trois formes de trous. En bas, deux règles : les trous de test sont fixes, et à l'entraînement le trou change à chaque fois.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Les données} viennent d'un dataset public Kaggle : 1 560 images. On garde seulement les \textbf{983 vrais zelliges} (les autres sont des images qui n'en sont pas).
+  \item \textbf{128 × 128 pixels} : on a réduit les images (256 → 128) pour que l'entraînement soit rapide et tienne dans la mémoire.
+  \item \textbf{697 / 143 / 143} : 697 images pour \textbf{apprendre}, 143 pour \textbf{régler} (choisir le meilleur moment de l'entraînement), 143 pour \textbf{noter} à la fin. Les images de test ne sont jamais vues pendant l'apprentissage : c'est un examen honnête.
+  \item \textbf{Les 3 formes} : un carré au centre, un carré placé au hasard, et des fissures irrégulières. \textbf{Les 3 tailles} : 10, 20 et 40 \% de l'image effacée. 3 × 3 = \textbf{9 configurations}.
+  \item \textbf{Graine 2026} : les trous de test sont tirés au hasard une seule fois, avec un « numéro de tirage » fixe. Toutes les méthodes passent donc \textbf{exactement le même examen}.
+  \item \textbf{À l'entraînement}, au contraire, chaque image reçoit un trou nouveau (5 à 45 \%) à chaque passage : le modèle apprend à gérer toutes sortes de trous.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi séparer validation et test ? »} La validation sert à choisir le meilleur modèle. Si on choisissait avec le test, la note finale serait trop optimiste, comme réviser avec les questions de l'examen.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Nous utilisons un dataset public de Kaggle, dont nous gardons les 983 vrais zelliges, réduits en 128 par 128 pixels pour tenir dans notre budget de calcul. Nous gardons le découpage d'origine : 697 images pour apprendre, 143 pour régler, et 143 pour la note finale, jamais vues pendant l'apprentissage. Pour le test, nous avons créé des trous de trois formes, un carré central, un carré au hasard et des fissures irrégulières, et de trois tailles : 10, 20 et 40 \%. Cela fait 9 configurations, tirées une seule fois avec une graine fixe : toutes les méthodes sont jugées sur exactement les mêmes trous. »
+\end{script}
+
+% ================================================================== 4
+\newpage
+\section{Diapositive 4 : les trois méthodes}
+\diapo[0.6]{s04.jpg}
+
+\subsection{Ce que montre la diapositive}
+Trois cartes, de la méthode la plus simple à la plus générative. Chacune donne son nom, sa technique, son principe en une phrase et une image pour s'en souvenir.
+
+\subsection{L'explication en détail}
+\textbf{1. Telea (OpenCV)} : un algorithme classique, \textbf{sans apprentissage}. Il remplit le trou en partant du bord et avance vers le centre ; chaque nouveau pixel est une moyenne de ses voisins déjà connus. Résultat : un dégradé flou, toujours le même. C'est notre \textbf{référence à battre}.
+
+\textbf{2. GAN v2} : deux réseaux qui s'entraînent l'un contre l'autre.
+\begin{itemize}
+  \item Le \textbf{générateur} (le faussaire), un U-Net, remplit le trou. Il reçoit l'image trouée, le masque et du bruit au hasard.
+  \item Le \textbf{discriminateur} (l'expert), un PatchGAN, juge si chaque morceau de l'image a l'air vrai.
+  \item La \textbf{v2} ajoute des \textbf{convolutions dilatées} : le réseau regarde plus loin autour de chaque point, ce qui aide pour les grands trous.
+\end{itemize}
+
+\textbf{3. VQ-VAE + PixelCNN} : deux étapes.
+\begin{itemize}
+  \item Le \textbf{VQ-VAE} transforme l'image en une \textbf{grille de 32 × 32 codes}, choisis dans un « dictionnaire » de \textbf{512 codes}. On peut les voir comme 512 types de tesselles.
+  \item Le \textbf{PixelCNN} complète les codes du trou \textbf{un par un}, en \textbf{tirant au sort} chacun selon des probabilités qu'il a apprises. Puis le VQ-VAE retransforme les codes en image.
+  \item Comme il y a un tirage au sort, \textbf{chaque essai donne une proposition différente}.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi le PixelCNN est-il lent ? »} Parce qu'il décide les codes un par un, dans l'ordre : il faut une passe du réseau pour chaque case du trou. Le GAN, lui, remplit tout en une seule passe.
+\end{retenir}
+
+\begin{script}{≈ 1 min}
+« Nous avons comparé trois méthodes. Telea est un algorithme classique, sans apprentissage : il prolonge les couleurs du bord vers le centre, comme une goutte d'encre qui s'étale. Le GAN apprend à compléter en une seule passe. Il y a deux réseaux : un générateur, le faussaire, qui remplit le trou, et un discriminateur, l'expert, qui essaie de reconnaître les fausses images. Ils s'entraînent l'un contre l'autre. Notre version 2 ajoute des convolutions dilatées, qui voient plus loin. Enfin, le VQ-VAE transforme l'image en une grille de codes, comme 512 types de tesselles, et le PixelCNN tire au sort les codes manquants un par un. Chaque tirage donne une proposition différente. »
+\end{script}
+
+% ================================================================== 5
+\newpage
+\section{Diapositive 5 : les six mesures}
+\diapo{s05.jpg}
+
+\subsection{Ce que montre la diapositive}
+Six cartes, une par mesure. La flèche indique le bon sens : \textbf{↑} plus haut = mieux, \textbf{↓} plus bas = mieux. En haut, les mesures de qualité ; en bas, la diversité et le coût.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{PSNR} (en décibels, dB) : mesure l'\textbf{écart pixel par pixel} avec l'original. On le calcule \textbf{seulement dans le trou}, car autour l'image est identique. Plus il est haut, plus c'est proche.
+  \item \textbf{SSIM} (de 0 à 1) : mesure si la \textbf{structure} se ressemble : contours, contrastes, formes. 1 = identique.
+  \item \textbf{LPIPS} (de 0 à environ 1) : une \textbf{distance « perçue »}. On passe les deux images dans un réseau déjà entraîné (AlexNet) et on compare ce qu'il « voit ». C'est la mesure la plus proche du jugement humain. Plus bas = mieux.
+  \item \textbf{Diversité} (0 à 255) : l'écart moyen entre les \textbf{4 propositions} dans le trou. 0 = les 4 sont identiques.
+  \item \textbf{Temps} : millisecondes pour produire une proposition, sur la carte graphique T4 de Kaggle.
+  \item \textbf{Mémoire GPU} : le maximum de mémoire graphique utilisé. Le sujet impose 12 Go au plus.
+\end{itemize}
+\textbf{« Meilleure des 4 »} : pour chaque image, on garde la proposition la plus proche de l'original. Ça mesure si la diversité est \textbf{utile} : parmi les 4, y en a-t-il une très bonne ?
+
+\begin{retenir}
+\textbf{« Pourquoi pas seulement le PSNR ? »} Parce qu'il récompense le flou : une couleur moyenne n'est jamais très loin de la vérité. On le verra à la diapositive 9. Il faut plusieurs mesures qui regardent des choses différentes.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Juger une réparation n'est pas simple : une proposition peut être belle et pourtant différente de l'original. Nous utilisons donc six mesures. Le PSNR compare pixel par pixel, seulement dans le trou. Le SSIM compare la structure, les contours. Le LPIPS compare comme un œil humain, grâce à un réseau déjà entraîné : plus il est bas, mieux c'est. La diversité mesure ce que demande le sujet : à quel point les quatre propositions sont différentes. Enfin, nous mesurons le temps et la mémoire graphique. Nous regardons aussi la meilleure des quatre propositions. »
+\end{script}
+
+% ================================================================== 6
+\newpage
+\section{Diapositive 6 : Telea contre GAN, en images}
+\diapo{s06.jpg}
+
+\subsection{Ce que montre la diapositive}
+À gauche, trois exemples de trou central (10, 20, 40 \%). Colonnes : image abîmée, Telea, GAN v2, original. À droite, ce qu'on observe pour chaque méthode.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Telea} : on voit une tache floue en forme d'étoile, parce que les couleurs du bord s'étirent vers le centre. Il n'y a ni joint ni carreau. Plus le trou est grand, plus le flou se voit.
+  \item \textbf{GAN v2} : on voit de \textbf{vraies tesselles arrondies}, séparées par des \textbf{joints clairs}, avec les couleurs du zellige (brun, beige, bleu, vert). C'est grâce à l'expert, qui punit le flou pendant l'entraînement.
+  \item \textbf{Mais} le GAN dessine un \textbf{motif générique} : de petits carreaux ronds, pas la suite de la grande étoile de l'original. Et à 40 \%, le raccord avec le bord se voit.
+  \item \textbf{4 propositions presque identiques} : le GAN a appris à \textbf{ignorer le bruit} qu'on lui donne. Ce problème s'appelle l'\textbf{effondrement des modes} (\emph{mode collapse}) : le réseau trouve une réponse qui marche bien et la répète.
+  \item Entraînement du GAN v2 : 300 passages sur les données (\emph{epochs}), 40 minutes sur Kaggle, meilleur modèle à l'epoch 290.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi le GAN ne continue-t-il pas l'étoile ? »} Il apprend des textures locales (à quoi ressemble un carreau), pas la règle géométrique globale du motif. Avec 697 images en 128 × 128, il n'a pas assez d'exemples pour apprendre cette règle.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Voici des exemples avec un trou central. Telea produit un flou qui s'étire depuis les bords : aucun joint, aucun carreau. Notre GAN v2 dessine de vraies tesselles, séparées par des joints, avec les bonnes couleurs : c'est l'effet du discriminateur, qui punit le flou. Sa limite : il dessine un motif générique, il ne prolonge pas l'étoile. Et ses quatre propositions sont presque identiques, car il a appris à ignorer le bruit qu'on lui donne en entrée : c'est ce qu'on appelle l'effondrement des modes. »
+\end{script}
+
+% ================================================================== 7
+\newpage
+\section{Diapositive 7 : le PixelCNN propose 4 versions}
+\diapo{s07.jpg}
+
+\subsection{Ce que montre la diapositive}
+Le même trou central de 40 \%, rempli par le VQ-VAE + PixelCNN. Chaque ligne est une \textbf{température} différente (1,0 puis 0,7 puis 0,5) ; les colonnes 2 à 5 sont les 4 propositions ; la dernière est l'original.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{4 propositions vraiment différentes} : diversité de 67 à 70 sur 255, contre 7 pour le GAN, soit environ \textbf{10 fois plus}. C'est le tirage au sort case par case qui crée cette variété.
+  \item \textbf{Aspect « granito »} : on voit des taches et des éclats de couleur, mais aucune ligne droite ni étoile. Chaque code est plausible à côté de ses voisins, mais l'ensemble n'a pas de géométrie.
+  \item \textbf{La température} règle le hasard du tirage. Haute (1,0) : on tire aussi des codes peu probables, donc plus de variété et de petites taches. Basse (0,5) : on tire surtout les codes les plus probables, donc des taches plus grandes et des couleurs plus proches du contexte, mais parfois une proposition presque unie (ligne du bas, 1\textsuperscript{re} proposition). On garde \textbf{T = 0,7} dans la démo, un compromis. L'effet sur les chiffres est petit.
+  \item \textbf{Sur-apprentissage} : le PixelCNN a appris « par cœur » les images d'entraînement. Sa perte sur les images de validation était la plus basse à l'epoch 25, puis elle remontait. On garde donc le modèle de l'epoch 25.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Qu'est-ce que le sur-apprentissage ? »} Le modèle devient très bon sur les images qu'il a vues et moins bon sur les nouvelles, comme un élève qui apprend les réponses par cœur sans comprendre. On le repère quand l'erreur de validation remonte alors que celle d'entraînement continue de baisser.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Le VQ-VAE + PixelCNN, lui, donne quatre propositions vraiment différentes : sa diversité est dix fois plus grande que celle du GAN, grâce au tirage au sort case par case. En revanche, l'aspect ressemble plutôt à du granito : des taches de couleur, sans géométrie. Nous avons testé trois températures de tirage, sans réentraîner : plus elle est basse, plus les taches sont grandes et les couleurs proches du contexte. L'effet reste petit ; nous gardons 0,7 pour la démo. Enfin, le PixelCNN sur-apprend : nous gardons le modèle de l'epoch 25, celui qui généralise le mieux. »
+\end{script}
+
+% ================================================================== 8
+\newpage
+\section{Diapositive 8 : le tableau final}
+\diapo{s08.jpg}
+
+\subsection{Ce que montre la diapositive}
+Les moyennes sur les \textbf{143 images de test et les 9 trous}. En vert, la meilleure valeur de chaque colonne. En bas, les trois conclusions : fidélité, diversité, mémoire.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Fidélité} : le GAN v2 est le meilleur sur les \textbf{trois} mesures de qualité : PSNR 12,73 dB, SSIM 0,818, LPIPS 0,124.
+  \item \textbf{Vitesse} : le GAN est aussi le plus rapide, \textbf{2,4 ms} par proposition, car il remplit tout en une passe. Le PixelCNN met environ \textbf{430 ms}, car il décide case par case. Telea prend 11 ms, mais sur le processeur (CPU), sans carte graphique.
+  \item \textbf{Diversité} : Telea = 0 (un algorithme sans hasard donne toujours la même réponse). GAN = 7,2 (presque rien). PixelCNN = 69,9 (vraiment différent).
+  \item \textbf{Mémoire} : 2,2 Go pour le GAN, 2,8 Go pour le PixelCNN pendant le test, au plus 3,1 Go dans nos essais. On est très loin de la limite de 12 Go.
+  \item Le PSNR du PixelCNN (9,17) est \textbf{plus bas que celui de Telea} (11,90). Ça ne veut pas dire qu'il est plus mauvais : on l'explique à la diapositive suivante.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Le GAN est meilleur partout, pourquoi garder le PixelCNN ? »} Parce que le GAN ne répond pas à l'objectif principal, proposer plusieurs versions. Le PixelCNN est le seul vraiment varié, et pour l'œil (LPIPS) il est presque aussi bon que le GAN.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Voici les moyennes sur les 143 images de test et les neuf types de trous. Le GAN v2 est le meilleur en fidélité sur les trois mesures, et c'est aussi le plus rapide : 2,4 millisecondes par proposition. Le PixelCNN est dix fois plus varié, mais plus lent, environ 430 millisecondes, car il décide case par case. Telea n'a aucune diversité. Toutes les méthodes restent très loin de la limite de 12 gigaoctets : au plus 3,1. »
+\end{script}
+
+% ================================================================== 9
+\newpage
+\section{Diapositive 9 : PSNR contre LPIPS}
+\diapo{s09.jpg}
+
+\subsection{Ce que montre la diapositive}
+Deux graphiques côte à côte pour les trois méthodes. À gauche le PSNR (plus haut = mieux), à droite le LPIPS (plus bas = mieux). En bas, l'explication.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Avec le PSNR}, Telea (11,90) bat le PixelCNN (9,17).
+  \item \textbf{Avec le LPIPS}, c'est l'inverse : le PixelCNN (0,142) est bien meilleur que Telea (0,249). Le classement s'\textbf{inverse} selon la mesure.
+  \item \textbf{Pourquoi ?} Le PSNR compare pixel par pixel. Une couleur moyenne et floue est toujours « à peu près juste » partout, donc elle n'est jamais punie très fort. Une texture nette mais un peu décalée (un carreau dessiné 2 pixels à côté) donne de grosses erreurs pixel par pixel, même si elle a l'air réaliste.
+  \item \textbf{Le LPIPS} compare des formes et des textures, comme un œil. Il voit que le flou de Telea ne ressemble pas à un zellige.
+  \item \textbf{Le GAN} gagne sur les deux mesures : il est à la fois net et bien placé en moyenne.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Alors le PSNR est inutile ? »} Non : il reste utile pour vérifier qu'on ne s'éloigne pas trop de l'original. Mais seul, il donne une mauvaise image de la qualité. C'est pour ça qu'on utilise plusieurs mesures complémentaires.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Voici un résultat clé : selon la mesure, le classement change. En PSNR, Telea bat le PixelCNN. En LPIPS, c'est l'inverse, et de loin. La raison : le PSNR récompense le flou. Une couleur moyenne est toujours à peu près juste en moyenne, alors qu'une texture nette mais légèrement décalée est très pénalisée pixel par pixel. Le LPIPS, plus proche du jugement humain, pénalise ce flou. Les deux mesures sont donc complémentaires, et le GAN gagne sur les deux. »
+\end{script}
+
+% ================================================================== 10
+\newpage
+\section{Diapositive 10 : fidélité contre diversité}
+\diapo{s10.jpg}
+
+\subsection{Ce que montre la diapositive}
+À gauche, un graphique : chaque point est une méthode. \textbf{Plus bas} = plus fidèle (LPIPS), \textbf{plus à droite} = plus varié (diversité LPIPS entre les 4 propositions). À droite, la « meilleure des 4 » et le résultat sur les grands trous.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Le coin idéal} serait en bas à droite : fidèle \emph{et} varié. Aucune méthode n'y est.
+  \item \textbf{Telea} (en haut à gauche) : ni fidèle ni varié.
+  \item \textbf{GAN v2} (en bas à gauche) : très fidèle, mais pas varié.
+  \item \textbf{PixelCNN} (en bas à droite) : presque aussi fidèle que le GAN, et beaucoup plus varié. La température 0,7 est un peu plus variée mais un peu moins fidèle que 1,0.
+  \item \textbf{Meilleure des 4} : pour le GAN, garder la meilleure des 4 propositions ne change presque rien (0,124 → 0,121), car ce sont 4 fois la même image. Pour le PixelCNN, ça aide nettement (0,142 → 0,128) : parmi ses 4 versions, il y en a souvent une très proche de l'original.
+  \item \textbf{Sur les trous de 40 \%}, la meilleure des 4 du PixelCNN \textbf{bat le GAN} (0,212 contre 0,217). C'est la preuve que la diversité a une vraie valeur quand le trou est grand.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« La meilleure des 4, c'est de la triche ? »} Non, c'est une question différente. Dans la vraie vie, c'est l'artisan qui choisit parmi les propositions. Cette mesure dit si, parmi les 4, il y en a au moins une très bonne.
+\end{retenir}
+
+\begin{script}{≈ 50 s}
+« Ce graphique résume le projet. En bas, c'est plus fidèle ; à droite, c'est plus varié. Telea n'est ni l'un ni l'autre. Le GAN est fidèle mais pas varié. Le PixelCNN est presque aussi fidèle pour l'œil, et bien plus varié. Et la diversité a une valeur mesurable : si on garde la meilleure des quatre propositions, le GAN ne gagne presque rien, puisque ses quatre images sont identiques, alors que le PixelCNN progresse nettement. Sur les trous de 40 \%, sa meilleure proposition dépasse même le GAN. »
+\end{script}
+
+% ================================================================== 11
+\newpage
+\section{Diapositive 11 : l'effet de la taille du trou}
+\diapo{s11.jpg}
+
+\subsection{Ce que montre la diapositive}
+Le LPIPS (plus bas = mieux) quand le trou passe de 10 à 20 puis à 40 \%, pour les trois méthodes. À droite, ce qu'on retient pour chacune. C'est une exigence du sujet : étudier l'effet de la taille du trou.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Toutes les courbes montent} : plus le trou est grand, plus c'est difficile, car il y a plus de pixels à inventer et le centre est loin des pixels connus.
+  \item \textbf{Telea décroche} : de 0,12 à 0,41. Son flou couvre une grande surface et devient très visible.
+  \item \textbf{GAN v2} : de 0,05 à 0,22. Il est le meilleur sur \textbf{7 configurations sur 9}. Son avance sur Telea grandit avec le trou, grâce aux convolutions dilatées qui voient plus loin.
+  \item \textbf{PixelCNN} (T = 1,0) : de 0,07 à 0,23. Il reste proche du GAN et le rattrape sur les grands trous carrés et centraux. Sa diversité augmente avec la taille : plus le trou est grand, plus il y a de cases à tirer au sort.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Pourquoi les grands trous sont-ils flous, même avec le GAN ? »} Au centre d'un grand trou, le réseau est loin de toute information. Et à l'entraînement les trous faisaient au plus 45 \%, donc 40 \% est à la limite de ce qu'il a appris.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Le sujet demandait d'étudier l'effet de la taille du trou. Toutes les méthodes se dégradent quand le trou grandit, mais pas au même rythme. Telea décroche fortement : son flou devient très visible. Le GAN reste le meilleur sur sept configurations sur neuf, et son avance grandit avec le trou, grâce aux convolutions dilatées qui voient plus loin. Sur les grands trous carrés et centraux, le PixelCNN le rattrape, et sa diversité augmente avec la taille. »
+\end{script}
+
+% ================================================================== 12
+\newpage
+\section{Diapositive 12 : la démo}
+\diapo[0.56]{s12.jpg}
+
+\subsection{Ce que montre la diapositive}
+Les 4 étapes de la démo Gradio, puis un exemple réel de résultat du GAN (trou de 40 \%, 4 propositions et l'original). En bas, l'avertissement affiché dans l'application.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{La démo} est une page web faite avec \textbf{Gradio}. Elle tourne sur \textbf{Kaggle}, avec une carte graphique, et donne un lien \texttt{gradio.live} que l'on ouvre dans le navigateur.
+  \item \textbf{Étape 1 - Charger} : une photo personnelle ou une des 143 images de test.
+  \item \textbf{Étape 2 - Marquer} : peindre la zone abîmée au pinceau, ou choisir un trou du protocole (central, carré, irrégulier ; 10, 20, 40 \%).
+  \item \textbf{Étape 3 - Choisir} : la méthode, la graine (le numéro du tirage au sort) et, pour le PixelCNN, la température.
+  \item \textbf{Étape 4 - Comparer} : 4 propositions, avec le temps de calcul et la diversité.
+  \item \textbf{L'exemple} confirme ce qu'on a vu : avec le GAN, les 4 propositions sont presque identiques.
+  \item \textbf{L'avertissement} : les images sont des propositions plausibles, pas une reconstitution historique.
+\end{itemize}
+
+\textbf{Ce qu'il faut montrer en direct (1 minute)} : prendre un exemple, choisir le trou central de 40 \%, lancer le GAN (résultat immédiat, 4 images pareilles), puis le PixelCNN (quelques secondes, 4 images différentes). Le jury voit le compromis de ses propres yeux.
+
+\begin{retenir}
+\textbf{« Pourquoi la démo n'est-elle pas en ligne en permanence ? »} Les hébergeurs gratuits n'ont pas de carte graphique, et Hugging Face demande maintenant un abonnement payant pour ce type d'application. Sans carte graphique, le PixelCNN met 1 à 2 minutes. On la lance donc sur Kaggle, gratuitement, avec un GPU.
+\end{retenir}
+
+\begin{script}{≈ 1 min}
+« Voici notre démo, faite avec Gradio et lancée sur Kaggle. [\emph{Ouvrir l'onglet de la démo.}] On charge une image, ici un exemple de test. On marque la zone abîmée, au pinceau ou avec un trou automatique ; je prends un carré central de 40 \%. On choisit la méthode : d'abord le GAN. [\emph{Lancer.}] Le résultat est immédiat, mais les quatre propositions sont presque identiques. Maintenant le PixelCNN. [\emph{Lancer.}] C'est plus long, mais les quatre versions sont vraiment différentes. On voit directement le compromis. Et l'application rappelle toujours que ce sont des propositions plausibles, pas une reconstitution historique. »
+\end{script}
+
+% ================================================================== 13
+\newpage
+\section{Diapositive 13 : limites et éthique}
+\diapo[0.56]{s13.jpg}
+
+\subsection{Ce que montre la diapositive}
+Trois cartes : les limites techniques, le risque pour la vérité historique, et les questions de données et de culture. En bas, la règle qu'on s'est donnée.
+
+\subsection{L'explication en détail}
+\textbf{Limites techniques}
+\begin{itemize}
+  \item Aucune méthode ne prolonge l'étoile : les modèles apprennent des \textbf{textures locales}, pas la \textbf{règle géométrique} du motif.
+  \item Peu de données (697 images d'entraînement), en basse résolution (128 × 128), avec des dégâts \textbf{simulés} (nos trous) et non de vrais zelliges cassés.
+  \item Le GAN n'est pas varié ; le PixelCNN sur-apprend.
+\end{itemize}
+\textbf{Vérité historique}
+\begin{itemize}
+  \item Le risque principal : qu'une image \textbf{inventée} soit prise pour l'\textbf{état d'origine}, par exemple dans un dossier de restauration.
+  \item Notre réponse : un avertissement permanent dans la démo, l'image abîmée toujours visible à côté, et plusieurs versions au lieu d'une.
+\end{itemize}
+\textbf{Données et culture}
+\begin{itemize}
+  \item Les images viennent du web via Kaggle : on cite la source et on ne les redistribue pas dans notre dépôt.
+  \item L'outil sert à proposer des \textbf{hypothèses} aux artisans (maâlems), pas à les remplacer.
+  \item Coût environnemental : environ 5 à 6 heures de carte graphique au total, ce qui reste modeste.
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Votre outil peut-il servir à une vraie restauration ? »} Comme aide à la réflexion, oui : il propose des idées. Mais la décision finale revient aux artisans et aux experts du patrimoine, qui connaissent les règles du motif et l'histoire du monument.
+\end{retenir}
+
+\begin{script}{≈ 45 s}
+« Notre travail a des limites. Aucune méthode ne retrouve la géométrie du zellige : les modèles apprennent des textures locales, pas la règle globale du motif. Nos données sont peu nombreuses, en basse résolution, et nos trous sont simulés. Côté éthique, le risque principal est de prendre une image inventée pour la vérité historique. C'est pourquoi la démo affiche un avertissement permanent, montre toujours l'image abîmée et propose plusieurs versions. Les images du dataset ne sont pas redistribuées, et l'outil doit rester une aide pour les artisans, pas un remplaçant. »
+\end{script}
+
+% ================================================================== 14
+\newpage
+\section{Diapositive 14 : la conclusion}
+\diapo{s14.jpg}
+
+\subsection{Ce que montre la diapositive}
+Une carte par méthode, avec son rôle en une phrase. En dessous, les pistes pour aller plus loin. Puis le remerciement et l'invitation aux questions.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Telea} : simple et instantané, mais flou et toujours la même réponse. C'est la référence.
+  \item \textbf{GAN v2} : le meilleur si on veut \textbf{une seule} complétion fidèle et rapide.
+  \item \textbf{VQ-VAE + PixelCNN} : le meilleur pour l'objectif du sujet, \textbf{plusieurs hypothèses}. Il est vraiment varié et, pour l'œil, presque aussi fidèle que le GAN.
+  \item \textbf{Les pistes} :
+  \begin{itemize}
+    \item \emph{régulariser le PixelCNN} : l'empêcher d'apprendre par cœur (plus de données, abandon aléatoire de neurones) ;
+    \item \emph{forcer la diversité du GAN} : une perte qui récompense les propositions différentes ;
+    \item \emph{exploiter la répétition du motif} : le zellige se répète, on pourrait recopier un morceau intact au bon endroit ;
+    \item \emph{monter en résolution} : passer à 256 × 256 pour plus de détails.
+  \end{itemize}
+\end{itemize}
+
+\begin{retenir}
+\textbf{« Si vous aviez plus de temps, que feriez-vous en premier ? »} Exploiter la répétition du motif : le zellige est périodique, donc la partie manquante existe souvent ailleurs dans l'image. Ce serait la façon la plus directe de retrouver la vraie géométrie.
+\end{retenir}
+
+\begin{script}{≈ 40 s}
+« Pour conclure : trois méthodes, trois compromis. Telea est la référence simple. Le GAN v2 est le meilleur pour une complétion unique, fidèle et rapide. Le VQ-VAE + PixelCNN répond le mieux à l'objectif de proposer plusieurs hypothèses : il est vraiment varié et, pour l'œil, presque aussi fidèle. Aucune méthode ne retrouve encore la géométrie du zellige : ce serait la suite, par exemple en exploitant la répétition du motif. Merci de votre attention, nous sommes prêts pour vos questions. »
+\end{script}
+
+\end{document}
