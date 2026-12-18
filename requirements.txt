@@ -6,6 +6,7 @@ scikit-image>=0.21
 pandas>=2.0
 matplotlib>=3.7
 tqdm>=4.65
+pyyaml>=6.0
 
 # Apprentissage profond (GAN, VQ-VAE + PixelCNN)
 torch>=2.0
