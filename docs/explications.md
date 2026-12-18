@@ -1029,3 +1029,20 @@ est devenu payant ; la démo en direct se fait sur Kaggle. »
 `docs/guide_projet.pdf` (source `docs/guide_projet.tex`, compilé avec Tectonic) : tout le projet en français simple, étape par
 étape (données, trous, mesures, Telea, GAN, VQ-VAE + PixelCNN, résultats, démo, limites et éthique), avec des images pour
 comprendre, les chiffres à connaître, un plan de présentation à trois, 13 questions du jury avec réponses et un petit dictionnaire.
+
+## 14) Diaporama PowerPoint (`report/soutenance.pptx`)
+
+**Ce qu'on a fait.** On a refait le diaporama en fichier PowerPoint (.pptx). On peut l'ouvrir, le modifier et le projeter sans Internet. Il reprend les 14 diapositives du diaporama en ligne, avec les mêmes chiffres (tirés de `results/comparaison_finale*.csv`).
+- Couleurs zellige : vert, ocre et bleu. Une petite étoile à 8 branches apparaît sur chaque page.
+- Les graphiques des diapositives 9, 10 et 11 sont de **vrais graphiques PowerPoint**, pas des images : on peut changer un chiffre ou une couleur directement.
+- Les **notes de l'orateur** (ce qu'il faut dire, avec un temps indicatif) sont sous chaque diapositive : menu *Affichage → Page de commentaires*, ou en bas de l'écran en mode *Présentateur*.
+
+**Comment l'utiliser.**
+- Ouvrir `report/soutenance.pptx` dans PowerPoint, puis lancer avec F5. *Alt + F5* lance le mode Présentateur, qui affiche les notes.
+- À trois, se partager les diapositives : par exemple 1-5, puis 6-11, puis 12-14 avec la démo.
+- Les notes disent « nous » pour la couverture et le reste, à adapter si besoin.
+
+**Questions probables du jury**
+1. *Pourquoi un graphique fidélité / diversité ?* Parce que le sujet demande plusieurs propositions : une méthode fidèle mais sans diversité (le GAN) ne répond qu'à moitié. Le graphique montre les deux d'un coup.
+2. *Pourquoi le classement change entre PSNR et LPIPS ?* Le PSNR récompense une couleur moyenne floue ; le LPIPS juge comme un œil et punit ce flou.
+3. *Quelle méthode choisiriez-vous ?* Le GAN v2 pour une seule réparation fidèle et rapide. Le PixelCNN pour proposer plusieurs hypothèses à un artisan, ce qui est l'objectif du sujet.
