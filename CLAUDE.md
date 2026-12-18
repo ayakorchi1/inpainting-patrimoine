@@ -86,5 +86,6 @@ Environnement local : Windows + PowerShell.
 ## À faire
 - **Diaporama de soutenance fait** (https://claude.ai/artifact/TY9m8fPbfJoFtxT6DHuVfn, 14 diapositives + notes ; checklist jour J dans `docs/explications.md` §9). Couverture remplie (3 noms, décembre 2026). Reste : répéter, relancer la démo (notebook 05) le jour J.
 - **Version PowerPoint** : `report/soutenance.pptx` (14 diapositives, notes de l'orateur, graphiques natifs, 2,9 Mo ; généré par un script pptxgenjs hors dépôt).
+- **Explication du diaporama + script oral** : `docs/explication_diaporama.tex` → `.pdf` (15 pages, une page par diapositive avec le texte à dire en bas ; images `docs/diapos/s01-s14.jpg`).
 - `docs/presentation_projet_et_application.pdf` ajouté au dépôt (document de présentation écrit avant LPIPS, au nom d'Aya Korchi seule).
 - Optionnel, non commencé : méthode bonus « copie de motif », GAN plus varié.
