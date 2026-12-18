@@ -1,0 +1,162 @@
+% Guide : lancer la démo du projet sur un PC Windows.
+% Compilation : tectonic -X compile docs/installation_pc.tex  (ou Overleaf).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.1cm,top=1.9cm,bottom=2.0cm]{geometry}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{vert}{HTML}{1F6B52}
+\definecolor{ocre}{HTML}{C98A1B}
+\definecolor{bleu}{HTML}{1D4E89}
+\definecolor{gris}{HTML}{555555}
+\titleformat{\section}{\large\bfseries\color{vert}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus .4ex}{0.5ex}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.6em}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Lancer le projet sur son PC}
+\fancyhead[R]{\small\color{gris}Restaurer le zellige par inpainting}
+\fancyfoot[C]{\small\thepage}
+
+% Encadré pour une commande à taper
+\newtcolorbox{commande}{colback=black!4,colframe=black!25,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fontupper=\ttfamily\small}
+\newtcolorbox{note}{colback=ocre!7,colframe=ocre,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{vert} Lancer le projet sur son PC\par}
+  \vspace{0.8ex}
+  {\large Restaurer le zellige par inpainting\,: la démo en 7 étapes\par}
+  \vspace{0.8ex}
+  {\color{gris} KORCHI Aya \quad·\quad BELBIAD Meryem Marjana \quad·\quad AZOUGAGH Younes\par}
+\end{center}
+
+\vspace{1ex}
+Ce guide explique comment lancer la \textbf{démo} du projet sur un ordinateur \textbf{Windows}\,: on charge une photo de zellige, on marque la zone abîmée, et l'application propose \textbf{4 complétions}. Il ne faut pas de carte graphique. Comptez environ 20 minutes la première fois, puis 1 minute les fois suivantes.
+
+% ------------------------------------------------------------------
+\section{Étape 1 — Récupérer le projet}
+
+\textbf{Choix A\,: le zip (le plus simple).}
+\begin{enumerate}
+  \item Récupérez le fichier \texttt{inpainting-patrimoine.zip} (envoyé par Google Drive, WeTransfer ou clé USB).
+  \item Clic droit sur le zip, puis \textbf{Extraire tout}.
+  \item Le dossier contient déjà les 3 modèles, dans \texttt{modeles}. Passez directement à l'étape 2.
+\end{enumerate}
+
+\textbf{Choix B\,: depuis GitHub.}
+\begin{enumerate}
+  \item Sur la page GitHub du projet\,: bouton vert \textbf{Code}, puis \textbf{Download ZIP}. Ensuite, clic droit, \textbf{Extraire tout}.
+  \item Si le dépôt est privé, demandez d'abord à être invité (\textbf{Settings → Collaborators → Add people}).
+  \item Dans le dossier du projet, créez un dossier nommé \textbf{\texttt{modeles}} et mettez-y les 3 fichiers de modèles\,:
+  \begin{itemize}
+    \item \texttt{gan\_v2\_meilleur.pt} (40 Mo)
+    \item \texttt{vqvae\_v1\_vqvae.pt} (4 Mo)
+    \item \texttt{vqvae\_v1\_pixelcnn.pt} (32 Mo)
+  \end{itemize}
+  Ce sont de gros fichiers\,: ils ne sont pas sur GitHub et sont transmis à part.
+\end{enumerate}
+
+
+% ------------------------------------------------------------------
+\section{Étape 2 — Installer Python (une seule fois)}
+\begin{enumerate}
+  \item Téléchargez \textbf{Python 3.12} sur \url{https://www.python.org/downloads/}.
+  \item Pendant l'installation, cochez \textbf{«\,Add python.exe to PATH\,»}, puis cliquez sur \textbf{Install Now}.
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\section{Étape 3 — Ouvrir PowerShell dans le dossier du projet}
+\begin{enumerate}
+  \item Ouvrez le dossier \texttt{inpainting-patrimoine}, celui qui contient le fichier \texttt{README.md}.
+  \item Cliquez dans la barre d'adresse en haut de la fenêtre, tapez \texttt{powershell}, puis appuyez sur Entrée.
+\end{enumerate}
+Une fenêtre bleue ou noire s'ouvre\,: c'est là qu'on tape les commandes des étapes suivantes. On peut les copier-coller (clic droit pour coller).
+
+% ------------------------------------------------------------------
+\section{Étape 4 — Créer l'environnement Python (une seule fois)}
+\begin{commande}
+python -m venv .venv
+\end{commande}
+Cette commande crée un dossier \texttt{.venv}\,: une «\,boîte\,» où l'on installe les bibliothèques du projet, sans toucher au reste du PC.
+
+% ------------------------------------------------------------------
+\section{Étape 5 — Installer les bibliothèques (une seule fois, 5 à 15 min)}
+\begin{commande}
+.\textbackslash.venv\textbackslash Scripts\textbackslash python.exe -m pip install torch numpy pillow opencv-python scikit-image pandas pyyaml gradio
+\end{commande}
+Il faut une connexion Internet. Le plus long est le téléchargement de \texttt{torch}, la bibliothèque d'apprentissage profond.
+
+% ------------------------------------------------------------------
+\section{Étape 6 — Lancer la démo (à chaque fois)}
+\begin{commande}
+.\textbackslash.venv\textbackslash Scripts\textbackslash python.exe demo\textbackslash app.py --modeles modeles
+\end{commande}
+Attendez que cette ligne apparaisse\,:
+\begin{commande}
+Running on local URL: http://127.0.0.1:7860
+\end{commande}
+
+% ------------------------------------------------------------------
+\section{Étape 7 — Utiliser la démo}
+\begin{enumerate}
+  \item Ouvrez \textbf{\url{http://127.0.0.1:7860}} dans votre navigateur (Chrome, Edge, Firefox).
+  \item \textbf{Chargez} une photo de zellige.
+  \item \textbf{Marquez} la zone abîmée au pinceau, ou choisissez un trou automatique (central, carré ou irrégulier\,; 10, 20 ou 40\,\%).
+  \item \textbf{Choisissez} la méthode\,: Telea, GAN v2 ou VQ-VAE + PixelCNN.
+  \item \textbf{Lancez}\,: 4 propositions s'affichent, avec le temps de calcul.
+\end{enumerate}
+Pour arrêter la démo, fermez la fenêtre PowerShell.
+
+\begin{note}
+\textbf{Les fois suivantes}, il suffit de refaire l'\textbf{étape 3} puis l'\textbf{étape 6}. Il n'y a rien à réinstaller.
+\end{note}
+
+% ------------------------------------------------------------------
+\section{Si ça ne marche pas}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{10.4cm}}
+\toprule
+\textbf{Problème} & \textbf{Solution} \\
+\midrule
+\texttt{python} n'est pas reconnu & Réinstaller Python en cochant «\,Add python.exe to PATH\,», puis rouvrir PowerShell. \\
+Seule la méthode Telea apparaît & Les 3 fichiers \texttt{.pt} ne sont pas dans le dossier \texttt{modeles}\,: vérifier leurs noms et leur emplacement. \\
+L'installation échoue & Vérifier la connexion Internet, supprimer le dossier \texttt{.venv}, puis refaire les étapes 4 et 5. \\
+Le PixelCNN est très lent & C'est normal sans carte graphique\,: 1 à 2 minutes pour 4 propositions. Le GAN et Telea répondent en moins d'une seconde. \\
+La page ne s'ouvre pas & Vérifier que la fenêtre PowerShell est encore ouverte et que la ligne \texttt{Running on local URL} est apparue. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------------
+\section{À savoir}
+\begin{itemize}
+  \item \textbf{Les images du dataset ne sont pas incluses}, par respect de leur source\,: chargez votre propre photo de zellige. Pour les obtenir, il faut un compte Kaggle\,; le dataset s'appelle\\ \texttt{anassiguedmi/moroccan-zellige}.
+  \item \textbf{Les entraînements} (les notebooks du dossier \texttt{notebooks/}) se relancent sur \textbf{Kaggle}, avec un GPU, pas sur un PC ordinaire.
+  \item \textbf{Les propositions sont des hypothèses plausibles}, pas une reconstitution historique.
+\end{itemize}
+
+\end{document}
