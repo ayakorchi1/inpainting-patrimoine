@@ -1062,3 +1062,23 @@ Source : `docs/explication_diaporama.tex`, avec les images dans `docs/diapos/` (
 1. *Vous lisez un texte ?* Non : le script sert à répéter. Le jour J, on dit les idées avec nos mots, en regardant le jury.
 2. *Qui présente quoi ?* Une personne par partie : diapositives 1-5, 6-11, puis 12-14 avec la démo.
 3. *Combien de temps pour la démo ?* Environ 1 min : le même trou avec le GAN puis avec le PixelCNN, pour montrer le compromis.
+
+## 16) Lancer le projet sur un autre PC (`docs/installation_pc.pdf`)
+
+**Ce qu'on a fait.** Un guide de 2 pages pour qu'une autre personne lance la démo sur son PC Windows, sans carte graphique, en 7 étapes :
+1. récupérer le projet : le zip complet, ou GitHub + les 3 modèles envoyés à part ;
+2. installer Python 3.12 ;
+3. ouvrir PowerShell dans le dossier ;
+4. créer l'environnement `.venv` ;
+5. installer les bibliothèques ;
+6. lancer `demo/app.py --modeles modeles` ;
+7. ouvrir http://127.0.0.1:7860.
+
+Le guide se termine par un tableau des problèmes fréquents.
+
+On a aussi corrigé `requirements.txt` : il manquait `pyyaml`, que lit `src/train_gan.py`, et sans lequel le GAN ne se charge pas.
+
+**Questions probables du jury**
+1. *Peut-on tester votre démo sans Kaggle ?* Oui, sur n'importe quel PC Windows. Telea et le GAN répondent en moins d'une seconde ; le PixelCNN prend 1 à 2 minutes sans GPU.
+2. *Pourquoi les modèles ne sont-ils pas sur GitHub ?* Ce sont de gros fichiers (76 Mo en tout) : on ne met pas de fichiers lourds dans Git, on les transmet à part.
+3. *Pourquoi un environnement `.venv` ?* Pour installer les bibliothèques du projet dans une boîte séparée, sans risquer de casser d'autres programmes du PC.
