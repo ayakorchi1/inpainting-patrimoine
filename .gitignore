@@ -230,3 +230,6 @@ data/processed/
 
 # Documents personnels (non partagés)
 perso/
+
+# Notes de travail locales (gardées sur le PC, pas sur GitHub)
+CLAUDE.md
