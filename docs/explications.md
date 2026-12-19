@@ -1095,3 +1095,14 @@ Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3,
 1. *Comment votre code est-il organisé ?* En trois blocs : les données, les méthodes (un fichier pour décrire chaque modèle, un pour l'entraîner) et l'évaluation avec la démo. Le code réutilisable est dans `src/`, et les notebooks l'importent.
 2. *Comment être sûr que la comparaison est juste ?* Toutes les méthodes utilisent le même `data.py` et le même `masks.py` : les mêmes images et les mêmes trous de test.
 3. *Pourquoi Telea est-il à part sur le schéma ?* Parce qu'il n'apprend rien : il n'a ni modèle ni entraînement, c'est la référence.
+
+## 18) Rapport : section « Outils utilisés »
+
+**Ce qu'on a fait.** À la fin du rapport (`report/rapport.tex`, `.pdf` et `.md`), la note isolée sur l'aide de l'IA est remplacée par un court paragraphe **« Outils utilisés »**. Il cite le dépôt GitHub, Kaggle (GPU T4), PyTorch, OpenCV, scikit-image, LPIPS, Gradio et LaTeX. La déclaration de l'aide de l'IA y est reformulée : « Un assistant d'IA a servi d'aide à la programmation et à la rédaction ; les choix expérimentaux, les entraînements et l'analyse des résultats sont les nôtres. » Le rapport fait toujours 8 pages : page de titre + 7 pages (bibliographie un peu plus petite, deux figures légèrement réduites).
+
+**Pourquoi.** La déclaration reste honnête et conforme aux règles habituelles, mais elle devient une information parmi les autres outils, au lieu d'une note à part.
+
+**Questions probables du jury**
+1. *Avez-vous utilisé une IA ?* Oui, comme aide pour le code et la rédaction, et c'est déclaré. Nous avons choisi les expériences, lancé les entraînements, vérifié et interprété les résultats.
+2. *Quels outils avez-vous utilisés ?* Kaggle pour le GPU, PyTorch pour les modèles, OpenCV pour Telea, scikit-image et LPIPS pour les mesures, Gradio pour la démo, GitHub pour le code.
+3. *Pouvez-vous expliquer une partie du code vous-mêmes ?* Oui : par exemple `masks.py`, qui fabrique les trous, ou la boucle d'entraînement du GAN (perte L1 dans le trou × 100 + perte de l'expert).

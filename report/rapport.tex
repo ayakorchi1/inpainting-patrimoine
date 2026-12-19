@@ -278,7 +278,7 @@ PixelCNN $T=0{,}7$ & 9,56 & 9,37 & 9,19 & 0,894 & 0,789 & 0,579 & 0,071 & 0,134 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{lpips_taille_trou.png}
+\includegraphics[width=0.8\linewidth]{lpips_taille_trou.png}
 \caption{LPIPS en fonction de la taille du trou, pour chaque forme (plus bas = mieux).}
 \label{fig:taille}
 \end{figure}
@@ -294,14 +294,14 @@ PixelCNN $T=0{,}7$ & 9,56 & 9,37 & 9,19 & 0,894 & 0,789 & 0,579 & 0,071 & 0,134 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{gan_propositions_v2.png}
+\includegraphics[width=0.9\linewidth]{gan_propositions_v2.png}
 \caption{GAN v2, trou central 40\,\% : les 4 propositions (graines différentes) sont presque identiques.}
 \label{fig:gan4}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\linewidth]{vqvae_temperature_propositions.png}
+\includegraphics[width=0.62\linewidth]{vqvae_temperature_propositions.png}
 \caption{VQ-VAE + PixelCNN, trou central 40\,\% : 4 propositions pour chaque température (1,0 / 0,7 / 0,5), à comparer à
 l'original (à droite).}
 \label{fig:vq4}
@@ -398,7 +398,7 @@ grands trous --- au prix d'un PSNR plus faible et d'un calcul 200 fois plus lent
 favorise le flou, le LPIPS les textures. Aucune méthode ne prolonge le motif étoilé.
 
 \paragraph{Perspectives.}
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,topsep=1pt]
   \item \textbf{Régulariser} le PixelCNN (modèle plus petit, \emph{dropout}) ou l'entraîner sur plus de données ;
   \item forcer la diversité du GAN (perte de diversité, \emph{mode seeking}) ;
   \item exploiter la \textbf{régularité du zellige} : copier un morceau semblable ailleurs dans l'image, ou utiliser la
@@ -408,8 +408,12 @@ favorise le flou, le LPIPS les textures. Aucune méthode ne prolonge le motif é
 \end{enumerate}
 
 % ============================================================================
+\noindent\textbf{Outils utilisés.} Code et résultats : dépôt GitHub \texttt{ayakorchi1/inpainting-patrimoine}. Kaggle (GPU T4),
+PyTorch, OpenCV, scikit-image, LPIPS, Gradio, \LaTeX. Un assistant d'IA a servi d'aide à la programmation et à la
+rédaction ; les choix expérimentaux, les entraînements et l'analyse des résultats sont les nôtres.
+
 \begin{thebibliography}{9}
-\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{telea} A.~Telea. An image inpainting technique based on the fast marching method. \emph{Journal of Graphics Tools}, 2004.
 \bibitem{pix2pix} P.~Isola, J.-Y.~Zhu, T.~Zhou, A.~A.~Efros. Image-to-image translation with conditional adversarial networks. \emph{CVPR}, 2017.
 \bibitem{miyato} T.~Miyato, T.~Kataoka, M.~Koyama, Y.~Yoshida. Spectral normalization for generative adversarial networks. \emph{ICLR}, 2018.
@@ -420,7 +424,5 @@ favorise le flou, le LPIPS les textures. Aucune méthode ne prolonge le motif é
 \bibitem{dataset} Dataset \emph{Moroccan Zellige}, Kaggle (\texttt{anassiguedmi/moroccan-zellige}), licence ODbL 1.0 / DbCL 1.0.
 \end{thebibliography}
 
-\noindent{\small\emph{Code, résultats et démo : dépôt \texttt{ayakorchi1/inpainting-patrimoine}. Travail réalisé avec l'aide
-d'un assistant d'IA (Claude) pour le code et la rédaction.}}
 
 \end{document}
