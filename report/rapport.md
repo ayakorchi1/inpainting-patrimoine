@@ -235,6 +235,13 @@ ou utiliser la période du motif — qui pourrait battre les réseaux sur les pe
 et avec de vraies photos de zelliges abîmés ; (5) partir d'un modèle pré-entraîné de grande taille (par exemple de diffusion),
 dans la limite des 12 Go.
 
+# Outils utilisés
+
+Calcul sur Kaggle (GPU NVIDIA T4) ; PyTorch pour les modèles, OpenCV pour Telea, scikit-image et LPIPS pour les mesures,
+Gradio pour la démonstration ; Git et GitHub pour le suivi du code ; LaTeX pour ce rapport.
+Un assistant d'IA a été utilisé comme aide à la programmation et à la rédaction ; les choix expérimentaux,
+l'exécution des entraînements et l'analyse des résultats sont les nôtres.
+
 # Références
 
 - A. Telea, « An Image Inpainting Technique Based on the Fast Marching Method », *Journal of Graphics Tools*, 2004.
@@ -246,5 +253,4 @@ dans la limite des 12 Go.
 - R. Zhang et al., « The Unreasonable Effectiveness of Deep Features as a Perceptual Metric » (LPIPS), CVPR 2018.
 - Dataset *Moroccan Zellige*, Kaggle (`anassiguedmi/moroccan-zellige`), licence ODbL 1.0 / DbCL 1.0.
 
-*Code, résultats et démo : dépôt `ayakorchi1/inpainting-patrimoine`. Travail réalisé avec l'aide d'un assistant d'IA (Claude)
-pour le code et la rédaction.*
+*Code, résultats et démo : dépôt `ayakorchi1/inpainting-patrimoine`.*
