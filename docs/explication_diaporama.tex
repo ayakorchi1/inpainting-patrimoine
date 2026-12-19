@@ -74,21 +74,21 @@ Ce document suit le fichier \texttt{report/soutenance.pptx}, \textbf{une page pa
 \end{enumerate}
 Le script est écrit pour être dit à voix haute, avec « nous ». Ne l'apprenez pas mot à mot : retenez les idées et dites-les avec vos mots.
 
-\section*{Le déroulé en 10 minutes}
+\section*{Le déroulé en 10 minutes environ}
 \begin{center}
 \begin{tabular}{>{\bfseries}l l l r}
 \toprule
 Partie & Diapositives & Sujet & Temps \\
 \midrule
-1 & 1 à 5 & Le problème, les données, les méthodes, les mesures & 3 min 30 \\
-2 & 6 à 11 & Les résultats : images, tableau, graphiques & 4 min 30 \\
-3 & 12 à 14 & La démo, les limites, la conclusion & 2 min 30 \\
+1 & 1 à 7 & Plan, problème, données, méthodes, code, mesures & 4 min 25 \\
+2 & 8 à 13 & Les résultats : images, tableau, graphiques & 4 min 35 \\
+3 & 14 à 16 & La démo, les limites, la conclusion & 2 min 25 \\
 \midrule
- & & \textbf{Total} & \textbf{10 min 30} \\
+ & & \textbf{Total} & \textbf{11 min 25} \\
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{À trois :} une personne par partie, par exemple. Celle qui présente la partie 3 lance la démo. Si vous dépassez le temps, raccourcissez les diapositives 3 et 5, qui sont les plus faciles à résumer.
+\textbf{À trois :} une personne par partie, par exemple. Celle qui présente la partie 3 lance la démo. Le script complet dure un peu plus de 10 minutes. Pour tenir le temps, dites les diapositives 4 (données) et 7 (mesures) en 20 secondes chacune, et la diapositive 6 (le code) en 25 secondes : vous gagnez environ 1 minute.
 
 \section*{Les 5 chiffres à connaître par cœur}
 \begin{itemize}
@@ -103,7 +103,7 @@ Partie & Diapositives & Sujet & Temps \\
 \begin{itemize}
   \item Ouvrez le fichier avec \textbf{Alt + F5} (mode Présentateur) : vos notes s'affichent sur votre écran, pas sur le projecteur.
   \item Lancez la démo Kaggle \textbf{30 minutes avant} et gardez le lien \texttt{gradio.live} ouvert dans un onglet.
-  \item Si la démo ne marche pas, restez sur la diapositive 12 : elle montre déjà les 4 propositions.
+  \item Si la démo ne marche pas, restez sur la diapositive 14 : elle montre déjà les 4 propositions.
   \item Regardez le jury, pas l'écran. Montrez les éléments avec la main ou le pointeur.
 \end{itemize}
 
@@ -119,7 +119,7 @@ Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méth
 \begin{itemize}
   \item \textbf{Zellige} : mosaïque marocaine faite de petits carreaux de terre émaillée, taillés à la main et assemblés en motifs géométriques.
   \item \textbf{Inpainting} : « peindre à l'intérieur ». C'est le nom technique pour \textbf{remplir automatiquement une zone effacée} d'une image.
-  \item \textbf{Les trois méthodes} : Telea (OpenCV, sans apprentissage), un GAN, et un VQ-VAE + PixelCNN. On les présente à la diapositive 4.
+  \item \textbf{Les trois méthodes} : Telea (OpenCV, sans apprentissage), un GAN, et un VQ-VAE + PixelCNN. On les présente à la diapositive 5.
   \item Le mot important du sous-titre est \textbf{« plusieurs »} : le sujet ne demande pas une seule réponse, mais plusieurs propositions possibles.
 \end{itemize}
 
@@ -133,8 +133,35 @@ Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méth
 
 % ================================================================== 2
 \newpage
-\section{Diapositive 2 : l'objectif}
+\section{Diapositive 2 : le plan}
 \diapo{s02.jpg}
+
+\subsection{Ce que montre la diapositive}
+Les 4 parties de la présentation, numérotées, avec pour chacune son contenu en quelques mots et les diapositives concernées. L'étoile rappelle la couverture.
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{Partie 1 - Le problème et les données} (diapositives 3-4) : pourquoi on veut plusieurs propositions, quelles images on utilise et quels trous on crée.
+  \item \textbf{Partie 2 - Les méthodes et le code} (diapositives 5-7) : les trois méthodes, la façon dont le projet est organisé, et les six mesures qui servent à les comparer.
+  \item \textbf{Partie 3 - Les résultats} (diapositives 8-13) : des exemples en images, le tableau final, puis trois graphiques.
+  \item \textbf{Partie 4 - Démo, limites et conclusion} (diapositives 14-16) : la démonstration en direct, les limites et l'éthique, puis ce qu'il faut retenir.
+\end{itemize}
+Le plan suit l'ordre logique d'un projet : \textbf{la question, les outils, les réponses, puis le recul}. Il aide le jury à savoir où vous en êtes pendant toute la présentation.
+
+\textbf{À trois}, chaque personne peut annoncer sa partie en reprenant son numéro : « Je vais maintenant vous présenter la partie 3, les résultats. »
+
+\begin{retenir}
+\textbf{« Pourquoi présenter le code ? »} Parce qu'un projet sérieux n'est pas seulement un résultat : c'est aussi un code organisé et réutilisable, qui permet de refaire les expériences. C'est l'objet de la diapositive 6.
+\end{retenir}
+
+\begin{script}{≈ 15 s}
+« Voici notre plan en quatre parties. D'abord le problème et les données. Ensuite les trois méthodes et l'organisation de notre code. Puis les résultats, chiffrés et visuels. Et enfin la démonstration, les limites et la conclusion. »
+\end{script}
+
+% ================================================================== 3
+\newpage
+\section{Diapositive 3 : l'objectif}
+\diapo{s03.jpg}
 
 \subsection{Ce que montre la diapositive}
 À gauche, quatre idées : ce qu'est le zellige, le problème, ce qu'est l'inpainting, et notre objectif. En bas à gauche, l'objectif en une ligne : \textbf{1 image abîmée → 4 propositions}. À droite, des exemples réels : chaque ligne est un trou plus grand (10, 20, 40 \%). Les colonnes : l'image abîmée (trou blanc), Telea, notre GAN v2, et l'original.
@@ -143,7 +170,7 @@ Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méth
 \begin{itemize}
   \item Quand un morceau de zellige est perdu, \textbf{personne ne sait exactement} ce qu'il y avait. Plusieurs remplissages peuvent être corrects.
   \item C'est pourquoi on veut \textbf{plusieurs propositions} : un artisan (maâlem) ou un restaurateur peut comparer et choisir.
-  \item On compare les propositions avec des \textbf{mesures chiffrées} (diapositive 5), en respectant une contrainte du sujet : tout doit tourner sur une carte graphique de \textbf{12 Go au maximum} (Kaggle ou Colab).
+  \item On compare les propositions avec des \textbf{mesures chiffrées} (diapositive 7), en respectant une contrainte du sujet : tout doit tourner sur une carte graphique de \textbf{12 Go au maximum} (Kaggle ou Colab).
   \item Sur les images, on voit déjà la différence : Telea fait une tache floue, le GAN dessine des carreaux.
 \end{itemize}
 
@@ -157,8 +184,8 @@ Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méth
 
 % ================================================================== 3
 \newpage
-\section{Diapositive 3 : les données et les trous}
-\diapo{s03.jpg}
+\section{Diapositive 4 : les données et les trous}
+\diapo{s04.jpg}
 
 \subsection{Ce que montre la diapositive}
 Quatre chiffres : 983 images gardées, taille 128 × 128, découpage 697 / 143 / 143, et 9 configurations de trous. En dessous, les trois formes de trous. En bas, deux règles : les trous de test sont fixes, et à l'entraînement le trou change à chaque fois.
@@ -183,8 +210,8 @@ Quatre chiffres : 983 images gardées, taille 128 × 128, découpage 697 / 143 /
 
 % ================================================================== 4
 \newpage
-\section{Diapositive 4 : les trois méthodes}
-\diapo[0.6]{s04.jpg}
+\section{Diapositive 5 : les trois méthodes}
+\diapo[0.6]{s05.jpg}
 
 \subsection{Ce que montre la diapositive}
 Trois cartes, de la méthode la plus simple à la plus générative. Chacune donne son nom, sa technique, son principe en une phrase et une image pour s'en souvenir.
@@ -214,10 +241,34 @@ Trois cartes, de la méthode la plus simple à la plus générative. Chacune don
 « Nous avons comparé trois méthodes. Telea est un algorithme classique, sans apprentissage : il prolonge les couleurs du bord vers le centre, comme une goutte d'encre qui s'étale. Le GAN apprend à compléter en une seule passe. Il y a deux réseaux : un générateur, le faussaire, qui remplit le trou, et un discriminateur, l'expert, qui essaie de reconnaître les fausses images. Ils s'entraînent l'un contre l'autre. Notre version 2 ajoute des convolutions dilatées, qui voient plus loin. Enfin, le VQ-VAE transforme l'image en une grille de codes, comme 512 types de tesselles, et le PixelCNN tire au sort les codes manquants un par un. Chaque tirage donne une proposition différente. »
 \end{script}
 
-% ================================================================== 5
+% ================================================================== 6
 \newpage
-\section{Diapositive 5 : les six mesures}
-\diapo{s05.jpg}
+\section{Diapositive 6 : l'organisation du code}
+\diapo[0.64]{s06.jpg}
+
+\subsection{Ce que montre la diapositive}
+Le schéma du projet en 3 zones, de gauche à droite. Chaque boîte est un fichier, avec son rôle en dessous ; les flèches montrent qui utilise qui. En pointillés : le dataset (extérieur) et Telea (qui n'apprend rien).
+
+\subsection{L'explication en détail}
+\begin{itemize}
+  \item \textbf{1. Les données} (bleu) : \texttt{download.py} télécharge les photos Kaggle ; le notebook 01 garde les 983 zelliges en 128 × 128 ; \texttt{data.py} distribue les images aux modèles ; \texttt{masks.py} fabrique les trous.
+  \item \textbf{2. Les méthodes} (vert et ocre) : chaque modèle a \textbf{un fichier qui le décrit} et \textbf{un fichier qui l'entraîne}. GAN : \texttt{gan.py} + \texttt{train\_gan.py}. VQ-VAE + PixelCNN : \texttt{vqvae.py} (image ↔ codes) et \texttt{pixelcnn.py} (tirage des codes), entraînés l'un après l'autre par \texttt{train\_vqvae.py}. Telea (\texttt{02\_baseline\_opencv}) n'a rien à entraîner.
+  \item \textbf{3. Évaluation et démo} (orange et rouge) : \texttt{metrics.py} calcule PSNR, SSIM, LPIPS et diversité pour toutes les méthodes, rangés dans \texttt{results/} ; \texttt{demo/app.py} donne 4 propositions à l'utilisateur.
+\end{itemize}
+\textbf{Le message clé} (la phrase du bas) : toutes les méthodes utilisent \textbf{les mêmes} images et \textbf{les mêmes} trous. La comparaison est donc juste.
+
+\begin{retenir}
+\textbf{« Pourquoi séparer le code dans \texttt{src/} et les notebooks ? »} Le code réutilisable est écrit une seule fois dans \texttt{src/}, et les notebooks l'importent. On évite les copies qui divergent, et on peut relancer une expérience avec le même code.
+\end{retenir}
+
+\begin{script}{≈ 40 s}
+« Voici l'organisation de notre code. À gauche, les données : on télécharge les photos, le notebook 01 garde les 983 zelliges en 128 par 128, puis \texttt{data.py} distribue les images et \texttt{masks.py} fabrique les trous. Au milieu, les méthodes : chaque modèle a un fichier qui le décrit et un fichier qui l'entraîne ; Telea, en pointillés, n'apprend rien et sert de référence. À droite, \texttt{metrics.py} note toutes les méthodes, et la démo utilise les modèles entraînés. Le point important : toutes les méthodes passent exactement le même examen. »
+\end{script}
+
+% ================================================================== 7
+\newpage
+\section{Diapositive 7 : les six mesures}
+\diapo{s07.jpg}
 
 \subsection{Ce que montre la diapositive}
 Six cartes, une par mesure. La flèche indique le bon sens : \textbf{↑} plus haut = mieux, \textbf{↓} plus bas = mieux. En haut, les mesures de qualité ; en bas, la diversité et le coût.
@@ -234,7 +285,7 @@ Six cartes, une par mesure. La flèche indique le bon sens : \textbf{↑} plus h
 \textbf{« Meilleure des 4 »} : pour chaque image, on garde la proposition la plus proche de l'original. Ça mesure si la diversité est \textbf{utile} : parmi les 4, y en a-t-il une très bonne ?
 
 \begin{retenir}
-\textbf{« Pourquoi pas seulement le PSNR ? »} Parce qu'il récompense le flou : une couleur moyenne n'est jamais très loin de la vérité. On le verra à la diapositive 9. Il faut plusieurs mesures qui regardent des choses différentes.
+\textbf{« Pourquoi pas seulement le PSNR ? »} Parce qu'il récompense le flou : une couleur moyenne n'est jamais très loin de la vérité. On le verra à la diapositive 11. Il faut plusieurs mesures qui regardent des choses différentes.
 \end{retenir}
 
 \begin{script}{≈ 45 s}
@@ -243,8 +294,8 @@ Six cartes, une par mesure. La flèche indique le bon sens : \textbf{↑} plus h
 
 % ================================================================== 6
 \newpage
-\section{Diapositive 6 : Telea contre GAN, en images}
-\diapo{s06.jpg}
+\section{Diapositive 8 : Telea contre GAN, en images}
+\diapo{s08.jpg}
 
 \subsection{Ce que montre la diapositive}
 À gauche, trois exemples de trou central (10, 20, 40 \%). Colonnes : image abîmée, Telea, GAN v2, original. À droite, ce qu'on observe pour chaque méthode.
@@ -268,8 +319,8 @@ Six cartes, une par mesure. La flèche indique le bon sens : \textbf{↑} plus h
 
 % ================================================================== 7
 \newpage
-\section{Diapositive 7 : le PixelCNN propose 4 versions}
-\diapo{s07.jpg}
+\section{Diapositive 9 : le PixelCNN propose 4 versions}
+\diapo{s09.jpg}
 
 \subsection{Ce que montre la diapositive}
 Le même trou central de 40 \%, rempli par le VQ-VAE + PixelCNN. Chaque ligne est une \textbf{température} différente (1,0 puis 0,7 puis 0,5) ; les colonnes 2 à 5 sont les 4 propositions ; la dernière est l'original.
@@ -292,8 +343,8 @@ Le même trou central de 40 \%, rempli par le VQ-VAE + PixelCNN. Chaque ligne es
 
 % ================================================================== 8
 \newpage
-\section{Diapositive 8 : le tableau final}
-\diapo{s08.jpg}
+\section{Diapositive 10 : le tableau final}
+\diapo{s10.jpg}
 
 \subsection{Ce que montre la diapositive}
 Les moyennes sur les \textbf{143 images de test et les 9 trous}. En vert, la meilleure valeur de chaque colonne. En bas, les trois conclusions : fidélité, diversité, mémoire.
@@ -317,8 +368,8 @@ Les moyennes sur les \textbf{143 images de test et les 9 trous}. En vert, la mei
 
 % ================================================================== 9
 \newpage
-\section{Diapositive 9 : PSNR contre LPIPS}
-\diapo{s09.jpg}
+\section{Diapositive 11 : PSNR contre LPIPS}
+\diapo{s11.jpg}
 
 \subsection{Ce que montre la diapositive}
 Deux graphiques côte à côte pour les trois méthodes. À gauche le PSNR (plus haut = mieux), à droite le LPIPS (plus bas = mieux). En bas, l'explication.
@@ -342,8 +393,8 @@ Deux graphiques côte à côte pour les trois méthodes. À gauche le PSNR (plus
 
 % ================================================================== 10
 \newpage
-\section{Diapositive 10 : fidélité contre diversité}
-\diapo{s10.jpg}
+\section{Diapositive 12 : fidélité contre diversité}
+\diapo{s12.jpg}
 
 \subsection{Ce que montre la diapositive}
 À gauche, un graphique : chaque point est une méthode. \textbf{Plus bas} = plus fidèle (LPIPS), \textbf{plus à droite} = plus varié (diversité LPIPS entre les 4 propositions). À droite, la « meilleure des 4 » et le résultat sur les grands trous.
@@ -368,8 +419,8 @@ Deux graphiques côte à côte pour les trois méthodes. À gauche le PSNR (plus
 
 % ================================================================== 11
 \newpage
-\section{Diapositive 11 : l'effet de la taille du trou}
-\diapo{s11.jpg}
+\section{Diapositive 13 : l'effet de la taille du trou}
+\diapo{s13.jpg}
 
 \subsection{Ce que montre la diapositive}
 Le LPIPS (plus bas = mieux) quand le trou passe de 10 à 20 puis à 40 \%, pour les trois méthodes. À droite, ce qu'on retient pour chacune. C'est une exigence du sujet : étudier l'effet de la taille du trou.
@@ -392,8 +443,8 @@ Le LPIPS (plus bas = mieux) quand le trou passe de 10 à 20 puis à 40 \%, pour 
 
 % ================================================================== 12
 \newpage
-\section{Diapositive 12 : la démo}
-\diapo[0.56]{s12.jpg}
+\section{Diapositive 14 : la démo}
+\diapo[0.56]{s14.jpg}
 
 \subsection{Ce que montre la diapositive}
 Les 4 étapes de la démo Gradio, puis un exemple réel de résultat du GAN (trou de 40 \%, 4 propositions et l'original). En bas, l'avertissement affiché dans l'application.
@@ -421,8 +472,8 @@ Les 4 étapes de la démo Gradio, puis un exemple réel de résultat du GAN (tro
 
 % ================================================================== 13
 \newpage
-\section{Diapositive 13 : limites et éthique}
-\diapo[0.56]{s13.jpg}
+\section{Diapositive 15 : limites et éthique}
+\diapo[0.56]{s15.jpg}
 
 \subsection{Ce que montre la diapositive}
 Trois cartes : les limites techniques, le risque pour la vérité historique, et les questions de données et de culture. En bas, la règle qu'on s'est donnée.
@@ -456,8 +507,8 @@ Trois cartes : les limites techniques, le risque pour la vérité historique, et
 
 % ================================================================== 14
 \newpage
-\section{Diapositive 14 : la conclusion}
-\diapo{s14.jpg}
+\section{Diapositive 16 : la conclusion}
+\diapo{s16.jpg}
 
 \subsection{Ce que montre la diapositive}
 Une carte par méthode, avec son rôle en une phrase. En dessous, les pistes pour aller plus loin. Puis le remerciement et l'invitation aux questions.

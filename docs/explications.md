@@ -1082,3 +1082,16 @@ On a aussi corrigé `requirements.txt` : il manquait `pyyaml`, que lit `src/trai
 1. *Peut-on tester votre démo sans Kaggle ?* Oui, sur n'importe quel PC Windows. Telea et le GAN répondent en moins d'une seconde ; le PixelCNN prend 1 à 2 minutes sans GPU.
 2. *Pourquoi les modèles ne sont-ils pas sur GitHub ?* Ce sont de gros fichiers (76 Mo en tout) : on ne met pas de fichiers lourds dans Git, on les transmet à part.
 3. *Pourquoi un environnement `.venv` ?* Pour installer les bibliothèques du projet dans une boîte séparée, sans risquer de casser d'autres programmes du PC.
+
+## 17) Diaporama complété : un plan et le schéma du code (16 diapositives)
+
+**Ce qu'on a fait.** On a ajouté deux diapositives à `report/soutenance.pptx` :
+- **Diapositive 2, le plan** : les 4 parties de la présentation (problème et données ; méthodes et code ; résultats ; démo, limites et conclusion), avec les numéros des diapositives de chacune.
+- **Diapositive 6, l'organisation du code** : le schéma du projet en 3 zones. Les **données** (`download.py`, notebook 01, `data.py`, `masks.py`) alimentent les **méthodes** (`gan.py` + `train_gan.py` ; `vqvae.py`, `pixelcnn.py` + `train_vqvae.py` ; Telea), elles-mêmes notées et utilisées par l'**évaluation et la démo** (`metrics.py`, `results/`, `demo/app.py`). Le schéma est redessiné directement dans PowerPoint, en français, donc on peut le modifier.
+
+Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3, etc. `docs/explication_diaporama.pdf` a été mis à jour : 17 pages, avec une page et un script oral pour chaque nouvelle diapositive. Le script complet dure environ 11 min 25 ; pour tenir 10 minutes, raccourcir les diapositives 4, 6 et 7.
+
+**Questions probables du jury**
+1. *Comment votre code est-il organisé ?* En trois blocs : les données, les méthodes (un fichier pour décrire chaque modèle, un pour l'entraîner) et l'évaluation avec la démo. Le code réutilisable est dans `src/`, et les notebooks l'importent.
+2. *Comment être sûr que la comparaison est juste ?* Toutes les méthodes utilisent le même `data.py` et le même `masks.py` : les mêmes images et les mêmes trous de test.
+3. *Pourquoi Telea est-il à part sur le schéma ?* Parce qu'il n'apprend rien : il n'a ni modèle ni entraînement, c'est la référence.
