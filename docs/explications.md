@@ -1117,3 +1117,14 @@ Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3,
 1. *D'où vient la mosaïque de la couverture ?* Elle est dessinée par un programme : un réseau d'étoiles à 8 branches et de croix, un motif classique du zellige. Ce n'est pas un résultat de nos modèles.
 2. *Pourquoi manque-t-il des tesselles ?* Pour montrer le sujet : une partie du motif est perdue, et on cherche à la compléter.
 3. *Que veulent dire les couleurs ?* Dans les graphiques, chaque méthode garde la même : bleu pour Telea, vert pour le GAN, ocre pour le PixelCNN.
+
+## 20) Rapport : nouveau style, résumé et table des matières chacun sur sa page
+
+**Ce qu'on a fait.** `report/rapport.pdf` a le même style que le diaporama : couverture en mosaïque incomplète, vert sombre et or, police Pagella (proche de Palatino). Le **résumé** est seul sur sa page, la **table des matières** aussi. Les figures sont plus grandes. Le texte n'a pas changé ; l'image d'exemples qui était sur la couverture reste dans le rapport (figure 2).
+
+**Nombre de pages.** 10 pages en tout : couverture, résumé, table des matières, puis **7 pages de contenu numérotées de 1 à 7** (le guide demande 6 à 8 pages).
+
+**Questions probables du jury**
+1. *Votre rapport fait 10 pages, pas 8 ?* Le contenu fait 7 pages ; la couverture, le résumé et la table des matières sont à part.
+2. *Avec quoi est-il écrit ?* En LaTeX : `report/rapport.tex`. Sur Overleaf, choisir XeLaTeX et garder les dossiers `results/` et `report/images/`.
+3. *Où est l'essentiel si on lit vite ?* Dans le résumé (page 2 du PDF) et le tableau 1 : le GAN est le plus fidèle, le PixelCNN le plus varié.
