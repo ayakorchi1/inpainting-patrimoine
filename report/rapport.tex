@@ -1,6 +1,6 @@
 % Rapport du projet « Restaurer le patrimoine par inpainting : le zellige marocain »
 % Compilation : pdflatex (Overleaf) ou tectonic / xelatex. Les figures sont lues dans ../results/,
-% les images de mise en page (mosaïque dessinée par code) dans images/.
+% les logos (EMSI, Honoris) dans images/.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage{iftex}
@@ -15,7 +15,7 @@
   \setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \fi
 \usepackage[french]{babel}
-\usepackage[a4paper,margin=2.2cm,top=2.3cm,bottom=2.4cm]{geometry}
+\usepackage[a4paper,margin=2.2cm,top=3cm,bottom=2.3cm,headheight=1.15cm,headsep=0.45cm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -29,7 +29,6 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{tocloft}
-\usepackage{tikz}
 \usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 
@@ -71,20 +70,22 @@
 \setlength{\cftsubsecindent}{2em}
 \setlength{\cftsubsecnumwidth}{2.6em}
 
-% Grand titre des pages Résumé et Table des matières, avec le motif de coin
-\newcommand{\grandtitre}[1]{%
-  \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=north east,inner sep=0] at (current page.north east) {\includegraphics[width=7.5cm]{coin.png}};
-  \end{tikzpicture}%
-  \vspace*{1.6cm}{\fontsize{28}{34}\selectfont\bfseries\color{encre}#1\par}\vspace{0.9cm}}
+% Grand titre des pages Résumé et Table des matières
+\newcommand{\grandtitre}[1]{\vspace*{0.8cm}{\fontsize{26}{32}\selectfont\bfseries\color{encre}#1\par}\vspace{0.8cm}}
 
+% En-tête : logos EMSI et Honoris ; pied de page : titre, numéro, auteurs
+\newcommand{\logos}{%
+  \fancyhead[L]{\raisebox{0.08cm}{\includegraphics[height=0.95cm]{logo_emsi.png}}}%
+  \fancyhead[R]{\raisebox{0.08cm}{\includegraphics[height=0.95cm]{logo_honoris.png}}}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\headrule}{{\color{ocre}\hrule width\headwidth height\headrulewidth}}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{gris}Restaurer le patrimoine par inpainting}
-\fancyhead[R]{\small\color{gris}KORCHI, BELBIAD, AZOUGAGH}
+\logos
+\fancyfoot[L]{\footnotesize\color{gris}Restaurer le patrimoine par inpainting}
 \fancyfoot[C]{\small\color{brun}\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{{\color{ocre}\hrule width\headwidth height\headrulewidth}}
+\fancyfoot[R]{\footnotesize\color{gris}KORCHI, BELBIAD, AZOUGAGH}
+\fancypagestyle{sansnumero}{\fancyhf{}\logos}
 
 \newcommand{\meilleur}[1]{\textbf{#1}}
 
@@ -92,33 +93,32 @@
 
 % ============================================================================
 \begin{titlepage}
-\begin{tikzpicture}[remember picture,overlay]
-  \node[inner sep=0] at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{couverture.png}};
-\end{tikzpicture}\par
-\color{white}\raggedright
-\vspace*{12.9cm}
-{\large\scshape\color{ocre} Projet d'apprentissage profond\par}
-\vspace{0.45cm}
-{\fontsize{29}{35}\selectfont\bfseries Restaurer le patrimoine\\ par inpainting\par}
-\vspace{0.3cm}
-{\LARGE Le zellige marocain\par}
+\thispagestyle{sansnumero}
+\centering
+\vspace*{0.9cm}
+{\large\scshape\color{brun} Projet d'apprentissage profond\par}
 \vspace{0.6cm}
-{\large\color{white!80!encre} Comparaison d'OpenCV Telea, d'un GAN et d'un VQ-VAE + PixelCNN\\
-pour proposer plusieurs complétions d'un zellige abîmé\par}
-\vfill
-{\color{ocre}\large Réalisé par\par}
-\vspace{0.15cm}
-{\large\bfseries KORCHI Aya \enspace·\enspace BELBIAD Meryem Marjana \enspace·\enspace AZOUGAGH Younes\par}
+{\fontsize{27}{33}\selectfont\bfseries\color{encre} Restaurer le patrimoine\\ par inpainting\par}
 \vspace{0.35cm}
-{\large\color{ocre}Décembre 2026\par}
+{\LARGE\color{vert} Le zellige marocain\par}
+\vspace{0.6cm}
+{\large\color{gris} Comparaison d'OpenCV Telea, d'un GAN et d'un VQ-VAE + PixelCNN\\
+pour proposer plusieurs complétions d'un zellige abîmé\par}
+
+\vspace{1.1cm}
+\includegraphics[width=0.76\linewidth]{gan_exemples_v2.png}\par
+\vspace{1.1cm}
+
+{\large\color{brun} Réalisé par\par}
+\vspace{0.25cm}
+{\large\bfseries KORCHI Aya\\[3pt] BELBIAD Meryem Marjana\\[3pt] AZOUGAGH Younes\par}
+\vfill
+{\large\color{brun} Décembre 2026\par}
 \end{titlepage}
 
 % ============================================================================
 % Résumé, seul sur sa page
-\thispagestyle{empty}
-\begin{tikzpicture}[remember picture,overlay]
-  \node[anchor=south,inner sep=0] at (current page.south) {\includegraphics[width=\paperwidth]{bandeau.png}};
-\end{tikzpicture}%
+\thispagestyle{sansnumero}
 \grandtitre{Résumé}
 {\fontsize{13}{21}\selectfont
 Le zellige est une mosaïque marocaine de carreaux émaillés assemblés selon des règles géométriques précises.
@@ -135,7 +135,7 @@ avec moins de 3,1\,Go de mémoire. Une démo Gradio permet de marquer une zone e
 % ============================================================================
 % Table des matières, seule sur sa page
 \clearpage
-\thispagestyle{empty}
+\thispagestyle{sansnumero}
 \grandtitre{Table des matières}
 \makeatletter\@starttoc{toc}\makeatother
 

@@ -1118,11 +1118,13 @@ Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3,
 2. *Pourquoi manque-t-il des tesselles ?* Pour montrer le sujet : une partie du motif est perdue, et on cherche à la compléter.
 3. *Que veulent dire les couleurs ?* Dans les graphiques, chaque méthode garde la même : bleu pour Telea, vert pour le GAN, ocre pour le PixelCNN.
 
-## 20) Rapport : nouveau style, résumé et table des matières chacun sur sa page
+## 20) Rapport : fond blanc, logos EMSI et Honoris, résumé et table des matières chacun sur sa page
 
-**Ce qu'on a fait.** `report/rapport.pdf` a le même style que le diaporama : couverture en mosaïque incomplète, vert sombre et or, police Pagella (proche de Palatino). Le **résumé** est seul sur sa page, la **table des matières** aussi. Les figures sont plus grandes. Le texte n'a pas changé ; l'image d'exemples qui était sur la couverture reste dans le rapport (figure 2).
+**Ce qu'on a fait.** `report/rapport.pdf` a un fond blanc partout, avec le logo **EMSI** à gauche et le logo **Honoris** à droite dans l'en-tête de chaque page. Le **résumé** est seul sur sa page, la **table des matières** aussi. Le titre du projet et les noms sont passés en pied de page. Les figures sont plus grandes ; le texte n'a pas changé.
 
 **Nombre de pages.** 10 pages en tout : couverture, résumé, table des matières, puis **7 pages de contenu numérotées de 1 à 7** (le guide demande 6 à 8 pages).
+
+**Script oral.** `docs/script_pages_1_a_6.pdf` (3 pages) : le texte à dire pour les diapositives 1 à 6, avec l'image et la durée de chacune ; environ 3 min 40.
 
 **Questions probables du jury**
 1. *Votre rapport fait 10 pages, pas 8 ?* Le contenu fait 7 pages ; la couverture, le résumé et la table des matières sont à part.

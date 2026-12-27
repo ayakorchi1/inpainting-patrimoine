@@ -1,0 +1,42 @@
+% Script oral des diapositives 1 à 6 (textes repris de explication_diaporama.tex).
+% Compilation : tectonic -X compile docs/script_pages_1_a_6.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[no-math]{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2cm,top=2.9cm,bottom=1.9cm,headheight=1.15cm,headsep=0.45cm]{geometry}
+\usepackage{microtype,graphicx,xcolor,fancyhdr}
+\graphicspath{{diapos/}{../report/images/}}
+\definecolor{vert}{HTML}{1F6B52}\definecolor{encre}{HTML}{0F2A25}\definecolor{ocre}{HTML}{C8963E}\definecolor{brun}{HTML}{8A5A0C}\definecolor{gris}{HTML}{5E6B66}
+\setlength{\parindent}{0pt}\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{0.08cm}{\includegraphics[height=0.95cm]{logo_emsi.png}}}
+\fancyhead[R]{\raisebox{0.08cm}{\includegraphics[height=0.95cm]{logo_honoris.png}}}
+\renewcommand{\headrule}{{\color{ocre}\hrule width\headwidth height 0.4pt}}
+\fancyfoot[L]{\footnotesize\color{gris}Script oral, pages 1 à 6}
+\fancyfoot[R]{\small\color{brun}\thepage}
+\newcommand{\diapo}[4]{\begin{minipage}{\linewidth}
+  {\Large\bfseries\color{encre}{\color{ocre}#1}\enspace #2}\hfill{\bfseries\color{brun}#3}\par\vspace{0.3cm}
+  \fcolorbox{gris!40}{white}{\includegraphics[width=0.5\linewidth]{s0#1.jpg}}\par\vspace{0.35cm}
+  {\fontsize{12.5}{18}\selectfont #4\par}\end{minipage}\par}
+\begin{document}
+{\fontsize{22}{27}\selectfont\bfseries\color{encre}Script oral : pages 1 à 6\par}\vspace{0.1cm}
+{\color{gris}Restaurer le zellige par inpainting · durée totale : environ 3 min 40\par}\vspace{0.5cm}
+\diapo{1}{La couverture}{≈ 20 s}{%
+« Bonjour. Notre projet s'appelle \emph{Restaurer le zellige par inpainting}. L'inpainting, c'est compléter automatiquement la partie abîmée d'une image. Nous avons comparé trois méthodes, de la plus simple à la plus générative, et nous allons vous montrer qu'elles font des compromis différents entre être fidèle à l'original et proposer des versions variées. »}
+\vfill
+\diapo{2}{Le plan}{≈ 15 s}{%
+« Voici notre plan en quatre parties. D'abord le problème et les données. Ensuite les trois méthodes et l'organisation de notre code. Puis les résultats, chiffrés et visuels. Et enfin la démonstration, les limites et la conclusion. »}
+\clearpage
+\diapo{3}{L'objectif}{≈ 40 s}{%
+« Le zellige suit une géométrie précise. Quand des carreaux tombent, la partie manquante est perdue, et on ne peut pas savoir avec certitude ce qu'il y avait. Notre objectif n'est donc pas de deviner une seule réponse, mais de proposer plusieurs complétions cohérentes : à partir d'une image abîmée, la méthode doit proposer quatre versions. Nous les comparons ensuite avec des mesures chiffrées, en restant sous la limite de 12 gigaoctets de mémoire graphique. À droite, vous voyez déjà un exemple : Telea produit un flou, notre GAN dessine des carreaux. »}
+\vfill
+\diapo{4}{Les données et les trous}{≈ 45 s}{%
+« Nous utilisons un dataset public de Kaggle, dont nous gardons les 983 vrais zelliges, réduits en 128 par 128 pixels pour tenir dans notre budget de calcul. Nous gardons le découpage d'origine : 697 images pour apprendre, 143 pour régler, et 143 pour la note finale, jamais vues pendant l'apprentissage. Pour le test, nous avons créé des trous de trois formes, un carré central, un carré au hasard et des fissures irrégulières, et de trois tailles : 10, 20 et 40 \%. Cela fait 9 configurations, tirées une seule fois avec une graine fixe : toutes les méthodes sont jugées sur exactement les mêmes trous. »}
+\clearpage
+\diapo{5}{Les trois méthodes}{≈ 1 min}{%
+« Nous avons comparé trois méthodes. Telea est un algorithme classique, sans apprentissage : il prolonge les couleurs du bord vers le centre, comme une goutte d'encre qui s'étale. Le GAN apprend à compléter en une seule passe. Il y a deux réseaux : un générateur, le faussaire, qui remplit le trou, et un discriminateur, l'expert, qui essaie de reconnaître les fausses images. Ils s'entraînent l'un contre l'autre. Notre version 2 ajoute des convolutions dilatées, qui voient plus loin. Enfin, le VQ-VAE transforme l'image en une grille de codes, comme 512 types de tesselles, et le PixelCNN tire au sort les codes manquants un par un. Chaque tirage donne une proposition différente. »}
+\vfill
+\diapo{6}{L'organisation du code}{≈ 40 s}{%
+« Voici l'organisation de notre code. À gauche, les données : on télécharge les photos, le notebook 01 garde les 983 zelliges en 128 par 128, puis \texttt{data.py} distribue les images et \texttt{masks.py} fabrique les trous. Au milieu, les méthodes : chaque modèle a un fichier qui le décrit et un fichier qui l'entraîne ; Telea, en pointillés, n'apprend rien et sert de référence. À droite, \texttt{metrics.py} note toutes les méthodes, et la démo utilise les modèles entraînés. Le point important : toutes les méthodes passent exactement le même examen. »}
+\end{document}
