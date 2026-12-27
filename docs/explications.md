@@ -1106,3 +1106,14 @@ Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3,
 1. *Avez-vous utilisé une IA ?* Oui, comme aide pour le code et la rédaction, et c'est déclaré. Nous avons choisi les expériences, lancé les entraînements, vérifié et interprété les résultats.
 2. *Quels outils avez-vous utilisés ?* Kaggle pour le GPU, PyTorch pour les modèles, OpenCV pour Telea, scikit-image et LPIPS pour les mesures, Gradio pour la démo, GitHub pour le code.
 3. *Pouvez-vous expliquer une partie du code vous-mêmes ?* Oui : par exemple `masks.py`, qui fabrique les trous, ou la boucle d'entraînement du GAN (perte L1 dans le trou × 100 + perte de l'expert).
+
+## 19) Diaporama : nouveau style, même contenu
+
+**Ce qu'on a fait.** `report/soutenance.pptx` a un nouveau style : fond vert très sombre et or, titres en Palatino, étoiles à 8 branches, exemples présentés comme des tableaux de musée, transition en fondu. La couverture montre une mosaïque de zellige **dont il manque des tesselles**, dessinée par code (ce n'est pas une photo). Sur la diapositive 4, trois petits dessins montrent les formes de trous.
+
+**Ce qui n'a pas changé.** Les textes, les notes de l'orateur, les chiffres des graphiques et les images de résultats sont identiques à la version précédente (comparaison automatique des deux fichiers). Les graphiques et le tableau restent modifiables dans PowerPoint. `docs/explication_diaporama.pdf` montre les nouvelles images.
+
+**Questions probables du jury**
+1. *D'où vient la mosaïque de la couverture ?* Elle est dessinée par un programme : un réseau d'étoiles à 8 branches et de croix, un motif classique du zellige. Ce n'est pas un résultat de nos modèles.
+2. *Pourquoi manque-t-il des tesselles ?* Pour montrer le sujet : une partie du motif est perdue, et on cherche à la compléter.
+3. *Que veulent dire les couleurs ?* Dans les graphiques, chaque méthode garde la même : bleu pour Telea, vert pour le GAN, ocre pour le PixelCNN.

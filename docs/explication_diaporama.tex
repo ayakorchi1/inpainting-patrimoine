@@ -113,7 +113,7 @@ Partie & Diapositives & Sujet & Temps \\
 \diapo{s01.jpg}
 
 \subsection{Ce que montre la diapositive}
-Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méthodes pour proposer plusieurs complétions), vos trois noms et la date. L'étoile à 8 branches rappelle les motifs du zellige ; on la retrouve en petit sur toutes les pages.
+Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méthodes pour proposer plusieurs complétions), vos trois noms et la date. À droite, une mosaïque de zellige dont il manque des tesselles : c'est le sujet du projet. L'étoile à 8 branches revient sur les autres pages.
 
 \subsection{L'explication en détail}
 \begin{itemize}
@@ -137,7 +137,7 @@ Le titre du projet, une phrase qui résume ce qu'on a fait (comparer trois méth
 \diapo{s02.jpg}
 
 \subsection{Ce que montre la diapositive}
-Les 4 parties de la présentation, numérotées, avec pour chacune son contenu en quelques mots et les diapositives concernées. L'étoile rappelle la couverture.
+Les 4 parties de la présentation, numérotées, avec pour chacune son contenu en quelques mots et les diapositives concernées. La mosaïque incomplète rappelle la couverture.
 
 \subsection{L'explication en détail}
 \begin{itemize}
@@ -253,7 +253,7 @@ Le schéma du projet en 3 zones, de gauche à droite. Chaque boîte est un fichi
 \begin{itemize}
   \item \textbf{1. Les données} (bleu) : \texttt{download.py} télécharge les photos Kaggle ; le notebook 01 garde les 983 zelliges en 128 × 128 ; \texttt{data.py} distribue les images aux modèles ; \texttt{masks.py} fabrique les trous.
   \item \textbf{2. Les méthodes} (vert et ocre) : chaque modèle a \textbf{un fichier qui le décrit} et \textbf{un fichier qui l'entraîne}. GAN : \texttt{gan.py} + \texttt{train\_gan.py}. VQ-VAE + PixelCNN : \texttt{vqvae.py} (image ↔ codes) et \texttt{pixelcnn.py} (tirage des codes), entraînés l'un après l'autre par \texttt{train\_vqvae.py}. Telea (\texttt{02\_baseline\_opencv}) n'a rien à entraîner.
-  \item \textbf{3. Évaluation et démo} (orange et rouge) : \texttt{metrics.py} calcule PSNR, SSIM, LPIPS et diversité pour toutes les méthodes, rangés dans \texttt{results/} ; \texttt{demo/app.py} donne 4 propositions à l'utilisateur.
+  \item \textbf{3. Évaluation et démo} (vert foncé et rouge) : \texttt{metrics.py} calcule PSNR, SSIM, LPIPS et diversité pour toutes les méthodes, rangés dans \texttt{results/} ; \texttt{demo/app.py} donne 4 propositions à l'utilisateur.
 \end{itemize}
 \textbf{Le message clé} (la phrase du bas) : toutes les méthodes utilisent \textbf{les mêmes} images et \textbf{les mêmes} trous. La comparaison est donc juste.
 
@@ -511,7 +511,7 @@ Trois cartes : les limites techniques, le risque pour la vérité historique, et
 \diapo{s16.jpg}
 
 \subsection{Ce que montre la diapositive}
-Une carte par méthode, avec son rôle en une phrase. En dessous, les pistes pour aller plus loin. Puis le remerciement et l'invitation aux questions.
+Une colonne par méthode, avec son rôle en une phrase. En dessous, les pistes pour aller plus loin. Puis le remerciement et l'invitation aux questions.
 
 \subsection{L'explication en détail}
 \begin{itemize}
