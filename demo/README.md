@@ -20,7 +20,7 @@ pip install -r requirements.txt
 python demo/app.py --modeles DOSSIER_DES_PT --exemples data/processed/zellige_128.npz
 ```
 Ouvrir ensuite http://127.0.0.1:7860. Sur CPU, Telea et le GAN répondent en moins d'une seconde ; le PixelCNN prend 1 à 2 min (trou de 20 %).
-Les fichiers `.pt` ne sont **pas** dans Git (trop lourds) : il faut les télécharger depuis la sortie des notebooks Kaggle.
+Les fichiers `.pt` ne sont **pas** dans Git (trop lourds) : il faut les télécharger depuis la [Release GitHub](https://github.com/ayakorchi1/inpainting-patrimoine/releases/latest) (ou la sortie des notebooks Kaggle).
 
 ## Lien permanent : Hugging Face Spaces (sans GPU)
 Pour que l'application reste en ligne sans rien lancer :

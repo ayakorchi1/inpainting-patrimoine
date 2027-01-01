@@ -4,6 +4,8 @@
 
 **Code sur GitHub :** <https://github.com/ayakorchi1/inpainting-patrimoine>
 
+**Modèles entraînés (3 fichiers `.pt`) :** [à télécharger dans la Release](https://github.com/ayakorchi1/inpainting-patrimoine/releases/latest), puis à mettre dans un dossier `modeles/`
+
 À partir d'une photo de zellige abîmée, proposer **plusieurs complétions plausibles** de la zone manquante,
 et comparer trois familles de méthodes : un algorithme classique (**OpenCV Telea**), un **GAN**, et un modèle
 **VQ-VAE + PixelCNN**. Tout tourne sur un GPU Kaggle (T4) avec moins de 12 Go de mémoire.
@@ -61,9 +63,9 @@ Aucune méthode ne prolonge le motif étoilé : la zone effacée est perdue, les
 2. **Chaque notebook** commence par `git clone` de ce dépôt et retrouve tout seul ses fichiers d'entrée dans `/kaggle/input`.
    Les entrées à ajouter (Add Input → Your Work → Notebook) sont écrites en tête de chaque notebook.
    Activer **GPU** et **Internet**.
-3. Les modèles (`*.pt`) et les gros fichiers restent dans les sorties Kaggle : **jamais dans Git**.
+3. Les modèles (`*.pt`) et les gros fichiers ne sont **jamais dans Git** : les 3 modèles de la démo sont dans la [Release](https://github.com/ayakorchi1/inpainting-patrimoine/releases/latest), le reste dans les sorties Kaggle.
    Seuls les petits CSV / JSON / PNG sont recopiés dans `results/`.
-4. **Démo** : notebook `05_demo_gradio` (Kaggle) ou `python demo/app.py --modeles DOSSIER_DES_PT` en local.
+4. **Démo** : notebook `05_demo_gradio` (Kaggle) ou `python demo/app.py --modeles modeles` en local (avec les 3 fichiers de la Release).
 
 Dépendances : [requirements.txt](requirements.txt) (PyTorch, OpenCV, scikit-image, lpips, Gradio…).
 

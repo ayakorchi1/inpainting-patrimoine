@@ -37,5 +37,5 @@ Si une photo personnelle est chargée dans la démo, elle n'est ni enregistrée 
 Aucun modèle génératif pré-entraîné n'est utilisé : le GAN, le VQ-VAE et le PixelCNN sont entraînés de zéro sur les 697 images d'entraînement.
 
 ## Code du projet
-Le code de ce dépôt (`src/`, `notebooks/`, `demo/`) est écrit pour ce projet. Les modèles entraînés (`*.pt`) ne sont pas publiés dans Git ;
-ils restent dans les sorties des notebooks Kaggle, privées.
+Le code de ce dépôt (`src/`, `notebooks/`, `demo/`) est écrit pour ce projet. Les modèles entraînés (`*.pt`) ne sont pas dans Git ;
+les 3 modèles utilisés par la démo sont publiés dans la [Release GitHub](https://github.com/ayakorchi1/inpainting-patrimoine/releases/latest), sans aucune image du dataset.
