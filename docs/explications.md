@@ -1124,6 +1124,8 @@ Les autres diapositives sont décalées : l'ancienne diapositive 2 devient la 3,
 
 **Nombre de pages.** 10 pages en tout : couverture, résumé, table des matières, puis **7 pages de contenu numérotées de 1 à 7** (le guide demande 6 à 8 pages).
 
+**Lien GitHub.** Le lien du projet, https://github.com/ayakorchi1/inpainting-patrimoine, est écrit sur la couverture du rapport, dans « Outils utilisés », en haut du `README.md` et dans le `LISEZMOI.txt` du zip. Le dépôt est public : le prof l'ouvre sans compte. Les modèles entraînés n'y sont pas (trop lourds) ; ils sont dans le zip.
+
 **Script oral.** `docs/script_pages_1_a_6.pdf` (3 pages) : le texte à dire pour les diapositives 1 à 6, avec l'image et la durée de chacune ; environ 3 min 40.
 
 **Questions probables du jury**

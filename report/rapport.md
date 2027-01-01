@@ -253,4 +253,4 @@ l'exécution des entraînements et l'analyse des résultats sont les nôtres.
 - R. Zhang et al., « The Unreasonable Effectiveness of Deep Features as a Perceptual Metric » (LPIPS), CVPR 2018.
 - Dataset *Moroccan Zellige*, Kaggle (`anassiguedmi/moroccan-zellige`), licence ODbL 1.0 / DbCL 1.0.
 
-*Code, résultats et démo : dépôt `ayakorchi1/inpainting-patrimoine`.*
+*Code, résultats et démo : <https://github.com/ayakorchi1/inpainting-patrimoine>.*

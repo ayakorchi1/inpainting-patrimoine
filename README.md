@@ -2,6 +2,8 @@
 
 **Auteurs :** KORCHI Aya, BELBIAD Meryem Marjana, AZOUGAGH Younes — décembre 2026
 
+**Code sur GitHub :** <https://github.com/ayakorchi1/inpainting-patrimoine>
+
 À partir d'une photo de zellige abîmée, proposer **plusieurs complétions plausibles** de la zone manquante,
 et comparer trois familles de méthodes : un algorithme classique (**OpenCV Telea**), un **GAN**, et un modèle
 **VQ-VAE + PixelCNN**. Tout tourne sur un GPU Kaggle (T4) avec moins de 12 Go de mémoire.
